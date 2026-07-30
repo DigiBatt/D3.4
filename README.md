@@ -1,2 +1,2 @@
-# D3.4
-DigiBatt D3.4 – Digital twin integration
+# D3.4 – Digital twin integration
+This repository accompanies the DigiBatt deliverable D3.4 and ........
