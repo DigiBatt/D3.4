@@ -1,0 +1,52 @@
+{
+  "@context": "https://w3id.org/emmo/domain/battery/context",
+  "@type": "CR2032",
+  "hasProperty": [
+    {
+      "@type": "NominalCapacity",
+      "value": 0.22,
+      "unit": "AmpereHour",
+      "property_iri": "https://w3id.org/emmo/domain/battery#NominalCapacity"
+    },
+    {
+      "@type": "NominalVoltage",
+      "value": 3.0,
+      "unit": "Volt",
+      "property_iri": "https://w3id.org/emmo/domain/battery#NominalVoltage"
+    }
+  ],
+  "hasCase": {
+    "@type": "CellCase",
+    "label": "Coin cell case",
+    "hasProperty": [
+      {
+        "@type": "Diameter",
+        "value": 20.0,
+        "unit": "MilliMetre",
+        "property_iri": "https://w3id.org/emmo/domain/battery#Diameter"
+      },
+      {
+        "@type": "Thickness",
+        "value": 3.2,
+        "unit": "MilliMetre",
+        "property_iri": "https://w3id.org/emmo/domain/battery#Thickness"
+      }
+    ]
+  },
+  "hasDataset": [
+    "../data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv"
+  ],
+  "hasModelParameterSet": [
+    "../parameters/ecm_parameters.json"
+  ],
+  "hasSimulationResult": [
+    "../simulations/pybamm_forward_simulation.csv"
+  ],
+  "hasRecommendedTest": [
+    "../doe/test_request.json"
+  ],
+  "@id": "urn:bte:digibatt:demo-cell-001",
+  "rdfs:label": "DemoCell-001",
+  "digibatt:runId": "d3_4_release_dependency_test",
+  "digibatt:generatedAt": "2026-08-04T14:20:19.366629Z"
+}

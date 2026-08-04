@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.1",
+  "model": "PyBaMM Thevenin 2RC",
+  "source": "cached_demonstration_values",
+  "intended_use": "D3.4 software integration and interface testing",
+  "scientific_status": "not fitted to the battfeed simulator data and not validated for prediction",
+  "parameters": {
+    "R0 [Ohm]": 0.01,
+    "R1 [Ohm]": 0.005,
+    "R2 [Ohm]": 0.002,
+    "Tau1 [s]": 10.0,
+    "Tau2 [s]": 100.0
+  }
+}

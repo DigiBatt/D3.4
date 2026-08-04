@@ -1,0 +1,13 @@
+{
+  "tool": "pybamm/26.7.1.0",
+  "model": "Thevenin 2RC",
+  "source_profile": "data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv",
+  "parameter_file": "parameters/ecm_parameters.json",
+  "sample_count": 160,
+  "minimum_voltage_volt": 3.98898422222031,
+  "maximum_voltage_volt": 3.989046142653668,
+  "initialisation_mode": "configured_soc",
+  "configured_initial_state_of_charge": 0.85,
+  "final_state_of_charge": 0.8499518112968231,
+  "current_sign_convention": "model_current_ampere is positive for discharge"
+}

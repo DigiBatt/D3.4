@@ -1,0 +1,20 @@
+{
+  "tool": "bdat/0.28.0",
+  "source_bdf": "data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv",
+  "row_count": 20,
+  "step_count": 1,
+  "steps": [
+    {
+      "step_id": 0,
+      "type": "CCStep",
+      "start_second": 0.0001100409936043,
+      "end_second": 19.061440999998013,
+      "duration_second": 19.061330959004408,
+      "charge_ah": -1.0589628310558002e-05,
+      "current": -0.0020000000000000005,
+      "voltageStart": 3.0,
+      "voltageEnd": 2.999972,
+      "rmse": 4.336808689942018e-19
+    }
+  ]
+}

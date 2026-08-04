@@ -1,0 +1,97 @@
+[project]
+run_name = "d3_4_integration"
+output_root = "outputs"
+strict_preflight = true
+
+[identity]
+# Replace these placeholders before using the workflow as project evidence.
+twin_id = "urn:bte:digibatt:demo-cell-001"
+cell_name = "DemoCell-001"
+serial_number = "SIMULATED-001"
+cell_model = "CR2032 simulator cell"
+manufacturer = "Synthetic source"
+chemistry = "Li-MnO2"
+form_factor = "CR2032"
+nominal_capacity_ah = 0.22
+nominal_voltage_volt = 3.0
+minimum_voltage_volt = 2.0
+maximum_voltage_volt = 3.4
+institution_code = "DIGIBATT"
+operator = "DigiBatt integration workflow"
+
+[acquisition]
+# The built-in battfeed simulator is the default integration source.
+duration_s = 20.0
+interval_s = 1.0
+
+[bdat]
+enabled = true
+
+[parameterisation]
+# cached: fast default for framework testing.
+# fresh: run the PyBOP 26.3 differential-evolution fit below.
+mode = "cached"
+cached_file = "inputs/cached_ecm_parameters.json"
+
+[parameterisation.fresh_fit]
+data_path = "inputs/replace_with_pulse_data.csv"
+invert_current = false
+max_iterations = 100
+random_seed = 8
+initial_r_ohm = 0.005
+initial_tau1_second = 1.0
+initial_tau2_second = 100.0
+
+[parameterisation.fresh_fit.column_map]
+time = "Time [s]"
+current = "Current [A]"
+voltage = "Voltage [V]"
+
+[simulation]
+# The default framework demonstration uses a generic PyBaMM ECM parameter set
+# and a separate battfeed simulator. Their voltage-to-SoC relations are not
+# guaranteed to match, so use the explicit SoC rather than inferring it from
+# the first BDF voltage sample. Set this to "observed_voltage" only when the
+# model OCV relation and the measured cell are known to be consistent.
+initialisation_mode = "configured_soc"
+initial_soc = 0.85
+
+[sensitivity]
+enabled = true
+parameters = ["R0 [Ohm]", "R1 [Ohm]", "Tau1 [s]"]
+multiplier_bounds = [0.8, 1.2]
+base_sample_size = 4
+random_seed = 8
+metric = "voltage_variance"
+
+[doe]
+enabled = true
+# SPM keeps the default integration run manageable. Change to DFN for the
+# higher-fidelity D3.3 study after increasing the sampling and PSO settings.
+model = "SPM"
+parameter_set = "Chen2020"
+sensitivity_parameters = [
+  "Negative electrode thickness [m]",
+  "Positive electrode thickness [m]",
+]
+duration_bounds_second = [30.0, 180.0]
+current_bounds_ampere = [0.5, 2.0]
+sobol_base_samples = 2
+time_points = 40
+pso_iterations = 1
+max_unchanged_iterations = 1
+
+[trigger]
+schema_file = "schemas/test_request.schema.json"
+# Keep false until trigger_interface.submit_test_request has been replaced and
+# reviewed with the laboratory owner.
+submit = false
+
+[trigger.constraints]
+minimum_voltage_volt = 2.0
+maximum_voltage_volt = 3.4
+maximum_absolute_current_ampere = 2.0
+maximum_duration_second = 180.0
+
+[semantic]
+enabled = true

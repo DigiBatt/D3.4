@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+outputs/*_*/
+outputs/*/*
+!outputs/*/.gitkeep
+dependencies/patches/full-working-tree-backup/
+.DS_Store
+__MACOSX/

@@ -1,0 +1,38 @@
+{
+  "schema_version": "0.1",
+  "request_id": "6a64248a-1544-4db1-8bee-7a8229c0b034",
+  "created_at": "2026-08-04T14:15:45.655759Z",
+  "cell": {
+    "id": "urn:bte:digibatt:demo-cell-001",
+    "label": "DemoCell-001",
+    "serial_number": "SIMULATED-001"
+  },
+  "source": {
+    "workflow": "DigiBatt D3.4 integration workflow",
+    "method": "sobol_pso",
+    "virtual_model": "SPM",
+    "objective": "sum of first-order Sobol indices",
+    "objective_value": 2.1610351347876127,
+    "doe_result": "doe_result.json"
+  },
+  "protocol": [
+    {
+      "sequence": 1,
+      "step_type": "constant_current",
+      "current_ampere": -1.686011783914314,
+      "duration_second": 43.68809834693111,
+      "current_sign_convention": "positive_charge_negative_discharge"
+    }
+  ],
+  "constraints": {
+    "minimum_voltage_volt": 2.0,
+    "maximum_voltage_volt": 3.4,
+    "maximum_absolute_current_ampere": 2.0,
+    "maximum_duration_second": 180.0
+  },
+  "safety": {
+    "requires_operator_approval": true,
+    "automatic_hardware_execution_permitted": false
+  },
+  "status": "proposed_not_executed"
+}

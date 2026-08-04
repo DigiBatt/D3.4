@@ -1,0 +1,34 @@
+{
+  "method": "Sobol global sensitivity analysis",
+  "metric": "voltage_variance",
+  "base_sample_size": 4,
+  "evaluation_count": 20,
+  "parameter_multipliers": [
+    0.8,
+    1.2
+  ],
+  "indices": [
+    {
+      "parameter": "R0 [Ohm]",
+      "S1": -1.604965661820594e-11,
+      "S1_conf": 1.5343358044536604e-10,
+      "ST": 2.787766339443586e-21,
+      "ST_conf": 3.660187677065786e-21
+    },
+    {
+      "parameter": "R1 [Ohm]",
+      "S1": 1.6346689099619238,
+      "S1_conf": 1.7112204910738618,
+      "ST": 1.4860298312272773,
+      "ST_conf": 0.8412002279945145
+    },
+    {
+      "parameter": "Tau1 [s]",
+      "S1": -0.26881376023301545,
+      "S1_conf": 0.45951383751151287,
+      "ST": 0.04192307857282554,
+      "ST_conf": 0.08342403786084578
+    }
+  ],
+  "note": "This small default run checks integration. Increase the sample size before scientific interpretation."
+}

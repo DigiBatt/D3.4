@@ -1,0 +1,61 @@
+{
+  "bte_version": "0.1.1",
+  "id": "urn:bte:digibatt:demo-cell-001",
+  "identity": {
+    "label": "DemoCell-001",
+    "manufacturer": "Synthetic source",
+    "model": "CR2032 simulator cell",
+    "serial_number": "SIMULATED-001"
+  },
+  "specification": {
+    "chemistry": "Li-MnO2",
+    "form_factor": "CR2032",
+    "nominal_capacity_ah": 0.22,
+    "nominal_voltage_volt": 3.0
+  },
+  "models": [
+    {
+      "kind": "pybamm",
+      "name": "DigiBatt two-RC Thevenin model",
+      "source": "../parameters/ecm_parameters.json",
+      "solver_hint": "PyBaMM default solver",
+      "validity": {
+        "state_of_charge": [
+          0.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "state": {
+    "as_of": "2026-08-04T14:20:19.385313Z",
+    "method": "PyBaMM forward simulation",
+    "source_data": "../data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv",
+    "state_of_charge": 0.8499518653258609
+  },
+  "data": [
+    {
+      "kind": "bdf",
+      "uri": "../data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv",
+      "role": "integration-demonstration",
+      "description": "BDF capture produced by the battfeed simulator"
+    }
+  ],
+  "provenance": {
+    "created": "2026-08-04T14:20:19.385313Z",
+    "created_by": "DigiBatt integration workflow",
+    "tool": "DigiBatt-D3.4-master/0.2; battwin/0.4.0",
+    "funding": "Horizon Europe grant agreement 101103997"
+  },
+  "extensions": {
+    "digibatt:cold_record": "../semantic/cold_cell_and_workflow.jsonld",
+    "digibatt:simulation_result": "../simulations/pybamm_forward_simulation.csv",
+    "digibatt:test_request": "../doe/test_request.json",
+    "digibatt:run_id": "d3_4_release_dependency_test"
+  },
+  "version": {
+    "number": 1,
+    "changed": [],
+    "timestamp": "2026-08-04T14:20:19.385313Z"
+  }
+}

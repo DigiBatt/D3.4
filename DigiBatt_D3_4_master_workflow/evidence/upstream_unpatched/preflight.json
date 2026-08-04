@@ -1,0 +1,74 @@
+{
+  "checked_at": "2026-08-04T14:14:49.671768Z",
+  "python": {
+    "version": "3.12.11",
+    "implementation": "CPython",
+    "target": "3.12",
+    "matches_target": true
+  },
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "packages": {
+    "pybop": {
+      "installed": true,
+      "version": "26.3",
+      "required": true,
+      "expected": "26.3"
+    },
+    "pybamm": {
+      "installed": true,
+      "version": "26.7.1.0",
+      "required": true,
+      "expected": null
+    },
+    "battfeed": {
+      "installed": true,
+      "version": "0.5.0",
+      "required": true,
+      "expected": "0.5.0"
+    },
+    "battwin": {
+      "installed": true,
+      "version": "0.4.0",
+      "required": true,
+      "expected": "0.4.0"
+    },
+    "cold": {
+      "installed": true,
+      "version": "0.1.0",
+      "required": true,
+      "expected": "0.1.0"
+    },
+    "bdat": {
+      "installed": true,
+      "version": "0.28.0",
+      "required": true,
+      "expected": "0.28.0"
+    },
+    "SALib": {
+      "installed": true,
+      "version": "1.5.2",
+      "required": true,
+      "expected": null
+    },
+    "pandas": {
+      "installed": true,
+      "version": "2.2.2",
+      "required": true,
+      "expected": null
+    },
+    "numpy": {
+      "installed": true,
+      "version": "2.0.0",
+      "required": true,
+      "expected": null
+    },
+    "jsonschema": {
+      "installed": true,
+      "version": "4.26.0",
+      "required": true,
+      "expected": null
+    }
+  },
+  "problems": [],
+  "ok": true
+}

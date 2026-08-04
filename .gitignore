@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+__MACOSX/
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+**/.venv/
+
+# Jupyter
+**/.ipynb_checkpoints/
+
+# Generated workflow output
+DigiBatt_D3_4_master_workflow/outputs/*
+!DigiBatt_D3_4_master_workflow/outputs/.gitkeep
+
+# Local dependency clones
+.dependencies/
+DigiBatt_D3_4_dependencies/
+DigiBatt_D3_4_upstream_test/
+
+# Editors
+.vscode/
+.idea/

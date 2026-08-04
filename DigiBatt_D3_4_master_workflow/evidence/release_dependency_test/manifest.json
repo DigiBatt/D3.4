@@ -1,0 +1,221 @@
+{
+  "schema_version": "0.1",
+  "run_id": "d3_4_release_dependency_test",
+  "status": "completed",
+  "generated_at": "2026-08-04T14:20:19.402309Z",
+  "configuration": "workflow_config.used.toml",
+  "software": {
+    "python": "3.12.11",
+    "battfeed": "0.5.0",
+    "bdat": "0.28.0",
+    "pybop": "26.3",
+    "pybamm": "26.7.1.0",
+    "SALib": "1.5.2",
+    "cold": "0.1.0",
+    "battwin": "0.4.0"
+  },
+  "stages": [
+    {
+      "name": "battfeed acquisition",
+      "status": "completed",
+      "started_at": "2026-08-04T14:19:36.481513Z",
+      "finished_at": "2026-08-04T14:19:56.788767Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv",
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/data/DIGIBATT__DemoCell-001__20260804_001.meta.json"
+      ],
+      "details": {
+        "source": "simulator",
+        "duration_s": 20.0,
+        "interval_s": 1.0,
+        "rows": 20
+      },
+      "error": null
+    },
+    {
+      "name": "BDAT structuring",
+      "status": "completed",
+      "started_at": "2026-08-04T14:19:56.789336Z",
+      "finished_at": "2026-08-04T14:20:06.621725Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/data/bdat_step_summary.json"
+      ],
+      "details": {
+        "step_count": 1,
+        "row_count": 20
+      },
+      "error": null
+    },
+    {
+      "name": "parameterisation",
+      "status": "completed",
+      "started_at": "2026-08-04T14:20:06.622165Z",
+      "finished_at": "2026-08-04T14:20:06.624481Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/parameters/ecm_parameters.json"
+      ],
+      "details": {
+        "mode": "cached",
+        "model": "PyBaMM Thevenin 2RC"
+      },
+      "error": null
+    },
+    {
+      "name": "PyBaMM forward simulation",
+      "status": "completed",
+      "started_at": "2026-08-04T14:20:06.624634Z",
+      "finished_at": "2026-08-04T14:20:13.174147Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/simulations/pybamm_forward_simulation.csv",
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/simulations/pybamm_forward_summary.json"
+      ],
+      "details": {
+        "tool": "pybamm/26.7.1.0",
+        "model": "Thevenin 2RC",
+        "source_profile": "data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv",
+        "parameter_file": "parameters/ecm_parameters.json",
+        "sample_count": 160,
+        "minimum_voltage_volt": 3.9889842852053974,
+        "maximum_voltage_volt": 3.989046142653668,
+        "initialisation_mode": "configured_soc",
+        "configured_initial_state_of_charge": 0.85,
+        "final_state_of_charge": 0.8499518653258609,
+        "current_sign_convention": "model_current_ampere is positive for discharge"
+      },
+      "error": null
+    },
+    {
+      "name": "sensitivity analysis",
+      "status": "completed",
+      "started_at": "2026-08-04T14:20:13.174282Z",
+      "finished_at": "2026-08-04T14:20:13.659048Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/sensitivity/sobol_sensitivity.json"
+      ],
+      "details": {
+        "evaluation_count": 20,
+        "parameters": [
+          "R0 [Ohm]",
+          "R1 [Ohm]",
+          "Tau1 [s]"
+        ]
+      },
+      "error": null
+    },
+    {
+      "name": "D3.3 DoE and test request",
+      "status": "completed",
+      "started_at": "2026-08-04T14:20:13.659143Z",
+      "finished_at": "2026-08-04T14:20:17.744340Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/doe/doe_result.json",
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/doe/test_request.json"
+      ],
+      "details": {
+        "fitness": 2.161050041731286,
+        "request_status": "proposed_not_executed",
+        "submitted": false
+      },
+      "error": null
+    },
+    {
+      "name": "COLD semantic record",
+      "status": "completed",
+      "started_at": "2026-08-04T14:20:17.744434Z",
+      "finished_at": "2026-08-04T14:20:19.368457Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/semantic/cold_cell_and_workflow.jsonld"
+      ],
+      "details": {
+        "cold_version": "0.1.0",
+        "cell_class": "CR2032Cell"
+      },
+      "error": null
+    },
+    {
+      "name": "battwin envelope",
+      "status": "completed",
+      "started_at": "2026-08-04T14:20:19.368805Z",
+      "finished_at": "2026-08-04T14:20:19.395672Z",
+      "artefacts": [
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/twin/DemoCell-001.twin.json",
+        "<D3_4_PROJECT_ROOT>/outputs/d3_4_release_dependency_test/twin/battwin_validation.json"
+      ],
+      "details": {
+        "validated_at": "2026-08-04T14:20:19.394326Z",
+        "validator": "battwin/0.4.0",
+        "errors": [],
+        "content_hash": "sha256:3fe8f8e1e43ab82a8e17e7cdbf47beb3ef23d7612fa91fbe5ec9ff6c73d5f974"
+      },
+      "error": null
+    }
+  ],
+  "artefacts": {
+    "preflight": {
+      "path": "preflight.json",
+      "sha256": "sha256:3add5a309412dea89c8d998661e4281dcbf95a03f7acdf66691bb001de33b92e",
+      "size_bytes": 1504
+    },
+    "bdf": {
+      "path": "data/DIGIBATT__DemoCell-001__20260804_001.bdf.csv",
+      "sha256": "sha256:861e3ab594b22c59802df091c4ad61ffa243c95dedcf798c8b3f90e69160958b",
+      "size_bytes": 966
+    },
+    "bdf_metadata": {
+      "path": "data/DIGIBATT__DemoCell-001__20260804_001.meta.json",
+      "sha256": "sha256:127c4eef2e73a92621c9a1ad0bec6e1080b4ebefe9c37bec8912d0d33c826b8f",
+      "size_bytes": 564
+    },
+    "bdat_summary": {
+      "path": "data/bdat_step_summary.json",
+      "sha256": "sha256:1df971be926bd4aa88d8a483d8f2b2a2c50559c4badd82d90403eeea6d73bf44",
+      "size_bytes": 514
+    },
+    "parameters": {
+      "path": "parameters/ecm_parameters.json",
+      "sha256": "sha256:3a5d1f645926da7d6934f97f07e3ce8ad816c11c2615aaef272fd95b4b61ed22",
+      "size_bytes": 637
+    },
+    "simulation": {
+      "path": "simulations/pybamm_forward_simulation.csv",
+      "sha256": "sha256:dfdf8bbdb08b8c7dd97bf6a6d18f9a60f0a5a4bdb77047eff6ceb1dc4083ddd4",
+      "size_bytes": 9940
+    },
+    "simulation_summary": {
+      "path": "simulations/pybamm_forward_summary.json",
+      "sha256": "sha256:16a403ab729a3224026df805e14898a77c36cb840c511ee6f41f4c7bbdb7e1db",
+      "size_bytes": 515
+    },
+    "sensitivity": {
+      "path": "sensitivity/sobol_sensitivity.json",
+      "sha256": "sha256:7f2adc6535b153bd98a1375b344f12b732314cc5bb9af5ea6cb733494ea4e794",
+      "size_bytes": 882
+    },
+    "doe_result": {
+      "path": "doe/doe_result.json",
+      "sha256": "sha256:e7881fca9d9f7dc4782c1e4077aaa808380840ca06672accd3accd78642473c3",
+      "size_bytes": 739
+    },
+    "test_request": {
+      "path": "doe/test_request.json",
+      "sha256": "sha256:a6d22b40663a096775854e86e3743d1782007087d6ad891707d77d91b697e13d",
+      "size_bytes": 1089
+    },
+    "cold_record": {
+      "path": "semantic/cold_cell_and_workflow.jsonld",
+      "sha256": "sha256:0ace7fc7e8b282f3bae35b306773a86522fc005ddb996d2539d36dcac27ecf1f",
+      "size_bytes": 1375
+    },
+    "twin": {
+      "path": "twin/DemoCell-001.twin.json",
+      "sha256": "sha256:47bde165ba85ea3305aa3c3fcb716897907f29cc7f6b06cf95fa8d75e0c911a9",
+      "size_bytes": 1761
+    },
+    "twin_validation": {
+      "path": "twin/battwin_validation.json",
+      "sha256": "sha256:48d154d6b4893fba6756fd1be3f253e42d797f5582528d2cbaa6f1112602a0e0",
+      "size_bytes": 193
+    }
+  },
+  "honesty_note": "A completed integration run demonstrates software hand-offs and contract validation. It does not by itself validate model accuracy, DoE optimality, or safe operation of laboratory hardware."
+}

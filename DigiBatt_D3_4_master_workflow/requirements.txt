@@ -1,0 +1,16 @@
+# Main workflow packages
+pybop==26.3
+pybamm==26.7.1.0
+battfeed==0.5.0
+battwin==0.4.0
+SALib==1.5.2
+
+# Data and file handling
+pandas==2.2.2
+numpy==2.0.0
+pyarrow==16.1.0
+openpyxl==3.1.5
+jsonschema==4.26.0
+
+# BDAT and COLD are installed from the pinned Git revisions
+# recorded in dependencies/dependencies.lock.toml.

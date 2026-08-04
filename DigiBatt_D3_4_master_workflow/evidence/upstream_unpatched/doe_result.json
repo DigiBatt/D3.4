@@ -1,0 +1,24 @@
+{
+  "method": "PSO profile optimisation with Sobol fitness",
+  "implementation": "Adapted from DigiBatt D3.3 and the supplied PyBOP 26.3 notebook",
+  "virtual_model": "SPM",
+  "parameter_set": "Chen2020",
+  "sensitivity_parameters": [
+    "Negative electrode thickness [m]",
+    "Positive electrode thickness [m]"
+  ],
+  "best_profile": {
+    "duration_second": 43.68809834693111,
+    "model_current_ampere": 1.686011783914314
+  },
+  "fitness": {
+    "name": "sum of first-order Sobol indices",
+    "value": 2.1610351347876127
+  },
+  "settings": {
+    "sobol_base_samples": 2,
+    "pso_iterations": 1,
+    "time_points": 40
+  },
+  "note": "Default settings are deliberately small for integration testing and are not a convergence study."
+}
