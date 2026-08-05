@@ -50,12 +50,12 @@ python3.12 -m venv "$HOME/.venvs/digibatt-d34"
 source "$HOME/.venvs/digibatt-d34/bin/activate"
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python scripts/install_patched_dependencies.py
+python scripts/install_dependencies.py
 python -m unittest discover -s tests -v
 python master.py preflight
 ```
 
-The dependency installer uses the exact revisions in `dependencies/dependencies.lock.toml`. The two patch files are empty because the upstream source works without modification.
+The dependency installer uses the exact clean upstream revisions recorded in `dependencies/dependencies.lock.toml`. No BDAT or COLD source-code modifications are required.
 
 More detail is available in `docs/INSTALLATION.md`.
 

@@ -27,7 +27,7 @@ uv pip install -r requirements.txt
 
 # Installs the exact BDAT and COLD revisions recorded in
 # dependencies/dependencies.lock.toml.
-python scripts/install_patched_dependencies.py
+python scripts/install_dependencies.py
 
 python -m unittest discover -s tests -v
 python master.py preflight

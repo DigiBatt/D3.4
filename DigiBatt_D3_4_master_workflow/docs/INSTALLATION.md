@@ -41,7 +41,7 @@ python3.12 -m venv "$HOME/.venvs/digibatt-d34"
 source "$HOME/.venvs/digibatt-d34/bin/activate"
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python scripts/install_patched_dependencies.py
+python scripts/install_dependencies.py
 python -m unittest discover -s tests -v
 python master.py preflight
 ```

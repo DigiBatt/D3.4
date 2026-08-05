@@ -13,7 +13,7 @@ The runs used clean, unmodified upstream checkouts of:
 - COLD 0.1.0
   - Commit: `0e7a4b5e107531d949c3eaa0cd8b9027e601b2bf`
 
-No D3.4-specific BDAT or COLD source patches were required.
+The verification used clean, unmodified upstream BDAT and COLD revisions.
 
 ## upstream_unpatched
 

@@ -22,23 +22,12 @@ The exact values are stored in:
 dependencies/dependencies.lock.toml
 ```
 
-## Patch files
-
-These files are included:
-
-```text
-dependencies/patches/bdat-d3.4.patch
-dependencies/patches/cold-d3.4.patch
-```
-
-Both files are empty. The full D3.4 workflow passed with clean upstream checkouts, so no local BDAT or COLD source changes are required.
-
 ## Installation
 
 The command below clones the pinned revisions and installs them into the active environment:
 
 ```bash
-python scripts/install_patched_dependencies.py
+python scripts/install_dependencies.py
 ```
 
 The default clone location is:
@@ -50,7 +39,7 @@ $HOME/Developer/DigiBatt_D3_4_dependencies
 This location is outside the D3.4 repository. It can be changed with the script option:
 
 ```bash
-python scripts/install_patched_dependencies.py \
+python scripts/install_dependencies.py \
   --source-root /absolute/path/to/dependency-clones
 ```
 

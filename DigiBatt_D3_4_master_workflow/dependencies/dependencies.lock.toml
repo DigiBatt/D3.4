@@ -3,11 +3,9 @@
 [bdat]
 repository = "https://github.com/DigiBatt/bdat.git"
 commit = "8fe5277e61d7128d7ca920effb05e1cc20ca2ba5"
-patch = "dependencies/patches/bdat-d3.4.patch"
 expected_version = "0.28.0"
 
 [cold]
 repository = "https://github.com/DigiBatt/cold.git"
 commit = "0e7a4b5e107531d949c3eaa0cd8b9027e601b2bf"
-patch = "dependencies/patches/cold-d3.4.patch"
 expected_version = "0.1.0"
