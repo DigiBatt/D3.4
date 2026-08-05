@@ -64,7 +64,7 @@ python master.py preflight
 A complete clean-upstream test is available as:
 
 ```bash
-./scripts/test_unpatched_upstream_dependencies.sh
+./scripts/verify_pinned_dependencies.sh
 ```
 
 ## Updating a dependency

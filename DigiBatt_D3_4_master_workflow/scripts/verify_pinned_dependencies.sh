@@ -42,10 +42,9 @@ PY
 python -m unittest discover -s tests -v
 python master.py preflight
 
-RUN_ID="upstream_unpatched_$(date -u +%Y%m%dT%H%M%SZ)"
+RUN_ID="pinned_dependency_verification_$(date -u +%Y%m%dT%H%M%SZ)"
 python master.py run --run-id "$RUN_ID"
 
-echo "SUCCESS: clean upstream BDAT and COLD completed the D3.4 workflow."
-echo "No dependency patches are required for this tested workflow."
+echo "SUCCESS: the pinned BDAT and COLD revisions completed the D3.4 workflow."
 git -C "$TEST_ROOT/bdat" remote -v
 git -C "$TEST_ROOT/cold" remote -v

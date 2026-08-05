@@ -87,7 +87,7 @@ outputs/d3_4_demo_001/manifest.json
 The repository also includes a separate test that creates fresh BDAT and COLD checkouts in a new environment:
 
 ```bash
-./scripts/test_unpatched_upstream_dependencies.sh
+./scripts/verify_pinned_dependencies.sh
 ```
 
 The script does not commit or push anything to the upstream repositories.

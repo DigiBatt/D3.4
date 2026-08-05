@@ -53,7 +53,7 @@ The workflow installs the exact tested upstream revisions recorded in:
 [`DigiBatt_D3_4_master_workflow/dependencies/dependencies.lock.toml`](DigiBatt_D3_4_master_workflow/dependencies/dependencies.lock.toml)
 
 The complete workflow was also tested using clean, unmodified BDAT and COLD
-checkouts. No source patches were required.
+checkouts.
 
 ## Verification status
 
