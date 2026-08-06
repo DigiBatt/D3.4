@@ -8,6 +8,7 @@ main automated workflow.
 
 ## Contents
 
+- `extract_parquet.py` collects individual HPPC pulses from experiment.
 - `notebooks/` contains parameter fitting, forward simulation, sensitivity
   analysis and design-of-experiments examples.
 - `data/` contains the battery information, HPPC data and OCV data used by the
