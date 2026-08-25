@@ -11,7 +11,7 @@ from types import SimpleNamespace
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from hybrid_testing import BattfeedHttpClient, TestProfile  # noqa: E402
+from hybrid_testing import BattfeedHttpClient, TestProfile, TestStep  # noqa: E402
 from hybrid_testing.service import create_stub_server  # noqa: E402
 from master import battfeed_profiles_stage  # noqa: E402
 
@@ -29,8 +29,7 @@ class MasterHybridIntegrationTests(unittest.TestCase):
                 profile = TestProfile(
                     profile_id="historical-001",
                     requirement="voltage sensitivity",
-                    durations_second=[60.0],
-                    currents_ampere=[-1.0],
+                    protocol=[TestStep(1, "constant_current", -1.0, 60.0)],
                     objective_value=0.8,
                     objective_direction="maximize",
                     source="battfeed-history",

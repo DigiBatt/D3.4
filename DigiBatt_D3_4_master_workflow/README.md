@@ -75,6 +75,26 @@ python master.py run --run-id d3_4_demo_001
 
 The results are written under `outputs/<run-id>/`. Each run includes a `manifest.json` file.
 
+### Local battfeed profile API stub
+
+Until an official battfeed profile endpoint is available, the HTTP integration
+can be tested with the local reference stub. It can expose historical profiles
+derived from battfeed-generated BDF files:
+
+```powershell
+python -m hybrid_testing.service `
+    --bdf-dir path\to\historical_bdf_files `
+    --store outputs\generated_profiles.json
+```
+
+The stub converts each `*.bdf.csv` file with the same BDAT step detection used
+by the master workflow. The resulting `TestProfile.protocol` uses the existing
+step fields from `schemas/test_request.schema.json`, including its BDF current
+sign convention. Historical BDF profiles have no objective value until the
+master evaluates them with the shared DoE objective. The JSON store remains
+separate and is reserved for proposed or generated profiles sent through
+`POST /profiles`.
+
 Useful checks are:
 
 ```bash

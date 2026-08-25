@@ -27,7 +27,6 @@ import importlib
 import importlib.metadata
 import json
 import logging
-import math
 import os
 import platform
 import shutil
@@ -423,91 +422,25 @@ def count_csv_rows(path: Path) -> int:
 # ---------------------------------------------------------------------------
 
 
-def adapt_battfeed_bdf_for_bdat(frame: Any) -> Any:
-    """Translate modern BDF snake_case headers to the names used by BDAT 0.28.
-
-    battfeed follows the current BDF convention (for example
-    ``test_time_second``), while the uploaded BDAT release still recognises the
-    earlier display-style headers (for example ``Test Time / s``). This adapter
-    is intentionally small and explicit; it does not infer unknown columns.
-    """
-
-    rename = {
-        "test_time_second": "Test Time / s",
-        "voltage_volt": "Voltage / V",
-        "current_ampere": "Current / A",
-        "power_watt": "Power / W",
-        "surface_temperature_celsius": "Surface Temperature T1 / degC",
-        "ambient_temperature_celsius": "Ambient Temperature / degC",
-        "step_count": "Step Count / 1",
-        "cycle_count": "Cycle Count / 1",
-        "unix_time_second": "Unix Time / s",
-    }
-    missing = [name for name in ("test_time_second", "voltage_volt", "current_ampere") if name not in frame.columns]
-    if missing:
-        raise WorkflowError(f"BDF input is missing required columns: {missing}")
-    return frame.rename(columns={key: value for key, value in rename.items() if key in frame.columns})
-
-
 def analyse_with_bdat(context: WorkflowContext) -> tuple[Sequence[Path], Mapping[str, Any]]:
-    import pandas as pd
-    import bdat
-    from bdat.resources.dataspec.bdf import BDFDataSpec
+    if __package__:
+        from .hybrid_testing.bdf_processing import analyse_bdf_steps
+    else:
+        from hybrid_testing.bdf_processing import analyse_bdf_steps
 
     bdf_path = context.artefacts["bdf"]
-    raw = pd.read_csv(bdf_path)
-    frame = adapt_battfeed_bdf_for_bdat(raw)
-
-    identity = context.config["identity"]
-    battery_type = bdat.BatterySpecies(
-        identity["cell_model"],
-        capacity=float(identity["nominal_capacity_ah"]),
-        endOfChargeVoltage=float(identity["maximum_voltage_volt"]),
-        endOfDischargeVoltage=float(identity["minimum_voltage_volt"]),
+    summary = analyse_bdf_steps(
+        bdf_path,
+        context.config["identity"],
+        cycling_name=f"D3.4 battfeed simulator run {context.run_id}",
+        source_bdf=relative_uri(bdf_path, context.paths.root),
     )
-    battery = bdat.Battery(identity["cell_name"], type=battery_type)
-    cycling = bdat.Cycling(f"D3.4 battfeed simulator run {context.run_id}", object=battery)
-
-    dataspec = BDFDataSpec.from_df(frame)
-    cycling_data = bdat.CyclingData(cycling, frame, dataspec)
-    steplist = bdat.steps.find_steps(cycling_data)
-
-    rows: list[dict[str, Any]] = []
-    for step in steplist:
-        row = {
-            "step_id": int(step.stepId),
-            "type": type(step).__name__,
-            "start_second": float(step.start),
-            "end_second": float(step.end),
-            "duration_second": float(step.duration),
-            "charge_ah": float(step.charge),
-        }
-        for attribute in (
-            "current",
-            "voltage",
-            "voltageStart",
-            "voltageEnd",
-            "currentStart",
-            "currentEnd",
-            "power",
-            "rmse",
-        ):
-            if hasattr(step, attribute):
-                value = getattr(step, attribute)
-                if value is not None and not (isinstance(value, float) and math.isnan(value)):
-                    row[attribute] = float(value)
-        rows.append(row)
-
-    summary = {
-        "tool": f"bdat/{package_version('bdat', 'bdat')}",
-        "source_bdf": relative_uri(bdf_path, context.paths.root),
-        "row_count": int(len(frame)),
-        "step_count": int(len(rows)),
-        "steps": rows,
-    }
     output = write_json(context.paths.data / "bdat_step_summary.json", summary)
     context.artefacts["bdat_summary"] = output
-    return [output], {"step_count": len(rows), "row_count": len(frame)}
+    return [output], {
+        "step_count": summary["step_count"],
+        "row_count": summary["row_count"],
+    }
 
 
 # ---------------------------------------------------------------------------

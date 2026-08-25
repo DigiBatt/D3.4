@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlparse
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from hybrid_testing import BattfeedHttpClient, TestProfile  # noqa: E402
+from hybrid_testing import BattfeedHttpClient, TestProfile, TestStep  # noqa: E402
 
 
 class ContractHandler(BaseHTTPRequestHandler):
@@ -43,8 +43,7 @@ class ContractHandler(BaseHTTPRequestHandler):
             profile = TestProfile(
                 profile_id="historical-001",
                 requirement=requirement,
-                durations_second=[60.0],
-                currents_ampere=[-1.0],
+                protocol=[TestStep(1, "constant_current", -1.0, 60.0)],
                 objective_value=0.5,
                 source="battfeed-history",
             )
@@ -95,8 +94,10 @@ class BattfeedHttpContractTests(unittest.TestCase):
         profile = TestProfile(
             profile_id="candidate-001",
             requirement="voltage sensitivity",
-            durations_second=[30.0, 20.0],
-            currents_ampere=[-1.0, 0.0],
+            protocol=[
+                TestStep(1, "constant_current", -1.0, 30.0),
+                TestStep(2, "constant_current", 0.0, 20.0),
+            ],
             objective_value=0.7,
             objective_direction="maximize",
         )
@@ -104,13 +105,12 @@ class BattfeedHttpContractTests(unittest.TestCase):
         self.assertEqual(stored, profile)
         self.assertEqual(ContractHandler.stored_payload, profile.to_payload())
 
-    def test_profile_rejects_mismatched_steps(self) -> None:
+    def test_profile_rejects_nonconsecutive_steps(self) -> None:
         with self.assertRaises(ValueError):
             TestProfile(
                 profile_id="invalid",
                 requirement="test",
-                durations_second=[10.0],
-                currents_ampere=[1.0, 2.0],
+                protocol=[TestStep(2, "constant_current", 1.0, 10.0)],
                 objective_value=0.0,
             )
 
