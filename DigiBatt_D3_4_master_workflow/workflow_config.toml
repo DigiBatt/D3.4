@@ -81,6 +81,16 @@ time_points = 40
 pso_iterations = 1
 max_unchanged_iterations = 1
 
+[hybrid_testing]
+# The local command below starts a development stub for the proposed external battfeed profile API. Replace service_url when an official endpoint exists.
+# Start it with: python -m hybrid_testing.service
+enabled = true
+service_url = "http://127.0.0.1:8000"
+timeout_second = 10.0
+requirement = "voltage sensitivity"
+# Write-back is connected in a later integration step.
+write_back = false
+
 [trigger]
 schema_file = "schemas/test_request.schema.json"
 # Keep false until trigger_interface.submit_test_request has been replaced and

@@ -73,6 +73,7 @@ class RunPaths:
     simulations: Path
     sensitivity: Path
     doe: Path
+    hybrid: Path
     semantic: Path
     twin: Path
     logs: Path
@@ -87,6 +88,7 @@ class RunPaths:
             simulations=run_root / "simulations",
             sensitivity=run_root / "sensitivity",
             doe=run_root / "doe",
+            hybrid=run_root / "hybrid",
             semantic=run_root / "semantic",
             twin=run_root / "twin",
             logs=run_root / "logs",
@@ -302,6 +304,52 @@ def enforce_preflight(report: Mapping[str, Any], strict: bool) -> None:
         LOGGER.warning("Preflight: %s", problem)
     if strict:
         raise WorkflowError("Preflight failed in strict mode. See preflight.json for details.")
+
+
+# ---------------------------------------------------------------------------
+# battfeed profile-service communication
+# ---------------------------------------------------------------------------
+
+
+def battfeed_profiles_stage(
+    context: WorkflowContext,
+) -> tuple[Sequence[Path], Mapping[str, Any]]:
+    """Check the battfeed HTTP service and retrieve historical profiles."""
+
+    if __package__:
+        from .hybrid_testing import BattfeedHttpClient
+    else:
+        from hybrid_testing import BattfeedHttpClient
+
+    cfg = context.config["hybrid_testing"]
+    requirement = str(cfg["requirement"])
+    client = BattfeedHttpClient(
+        str(cfg["service_url"]),
+        timeout_second=float(cfg["timeout_second"]),
+    )
+    health = client.health()
+    profiles = client.list_profiles(requirement)
+    payload = {
+        "service": {
+            "url": str(cfg["service_url"]),
+            "health": health,
+        },
+        "requirement": requirement,
+        "profiles": [profile.to_payload() for profile in profiles],
+        "count": len(profiles),
+    }
+    result_path = write_json(
+        context.paths.hybrid / "battfeed_historical_profiles.json",
+        payload,
+    )
+    context.artefacts["battfeed_historical_profiles"] = result_path
+    context.values["battfeed_historical_profiles"] = profiles
+    return [result_path], {
+        "service_url": str(cfg["service_url"]),
+        "service_status": health["status"],
+        "requirement": requirement,
+        "profile_count": len(profiles),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -1463,6 +1511,12 @@ def run_workflow(config_path: Path, run_id_override: str | None, verbose: bool) 
         run_stage(context, "PyBaMM forward simulation", lambda: forward_simulation_stage(context))
         if bool(config["sensitivity"]["enabled"]):
             run_stage(context, "sensitivity analysis", lambda: sensitivity_stage(context))
+        if bool(config["hybrid_testing"]["enabled"]):
+            run_stage(
+                context,
+                "battfeed historical profile retrieval",
+                lambda: battfeed_profiles_stage(context),
+            )
         if bool(config["doe"]["enabled"]):
             run_stage(context, "D3.3 DoE and test request", lambda: doe_stage(context))
         else:
