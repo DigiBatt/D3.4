@@ -1,4 +1,4 @@
-"""HTTP client for the battfeed test-profile boundary."""
+"""HTTP client for the provisional battfeed test-profile API boundary."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from .profile import TestProfile
+
+PROFILE_API_VERSION = "0.1"
 
 
 class BattfeedHttpClient:
@@ -56,6 +58,11 @@ class BattfeedHttpClient:
         response = self._request_json("GET", "/health")
         if not isinstance(response, dict) or response.get("status") != "ok":
             raise RuntimeError("battfeed service returned an invalid health response")
+        if response.get("api_version") != PROFILE_API_VERSION:
+            raise RuntimeError(
+                "battfeed profile API version mismatch: "
+                f"expected {PROFILE_API_VERSION}, got {response.get('api_version')!r}"
+            )
         return response
 
     def list_profiles(self, requirement: str) -> list[TestProfile]:

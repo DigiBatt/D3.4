@@ -29,7 +29,14 @@ class ContractHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         if parsed.path == "/health":
-            self._send(HTTPStatus.OK, {"status": "ok", "service": "battfeed"})
+            self._send(
+                HTTPStatus.OK,
+                {
+                    "status": "ok",
+                    "service": "local-battfeed-api-stub",
+                    "api_version": "0.1",
+                },
+            )
             return
         if parsed.path == "/profiles":
             requirement = parse_qs(parsed.query).get("requirement", [""])[0]
@@ -73,7 +80,10 @@ class BattfeedHttpContractTests(unittest.TestCase):
         cls.thread.join(timeout=2)
 
     def test_health_contract(self) -> None:
-        self.assertEqual(self.client.health()["service"], "battfeed")
+        self.assertEqual(
+            self.client.health()["service"],
+            "local-battfeed-api-stub",
+        )
 
     def test_list_profiles_contract(self) -> None:
         profiles = self.client.list_profiles("voltage sensitivity")

@@ -9,7 +9,7 @@ from typing import Any, Mapping
 
 @dataclass(frozen=True)
 class TestProfile:
-    """A test profile exchanged with the battfeed profile service.
+    """A test profile exchanged through the provisional battfeed profile API.
 
     Parallel duration and current lists support both the current one-step D3.4
     candidate and the multi-step profiles from the hybrid prototype.
