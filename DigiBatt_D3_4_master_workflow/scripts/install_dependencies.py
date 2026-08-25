@@ -36,7 +36,7 @@ def install_one(
 ) -> None:
     repository = str(config["repository"])
     commit = str(config["commit"])
-    destination = source_root / name
+    destination = (source_root / name).resolve()
 
     if destination.exists() and not (destination / ".git").is_dir():
         raise RuntimeError(
@@ -127,6 +127,7 @@ def main() -> int:
     with lock_path.open("rb") as stream:
         lock = tomllib.load(stream)
 
+    args.source_root = args.source_root.resolve()
     args.source_root.mkdir(parents=True, exist_ok=True)
 
     for name in ("bdat", "cold"):

@@ -45,6 +45,13 @@ The setup script creates the environment, installs the requirements, installs th
 
 ### Using standard venv and pip
 
+On Windows PowerShell, use the automated setup:
+
+```powershell
+.\setup_environment.ps1
+.\.venv\Scripts\Activate.ps1
+```
+
 ```bash
 python3.12 -m venv "$HOME/.venvs/digibatt-d34"
 source "$HOME/.venvs/digibatt-d34/bin/activate"

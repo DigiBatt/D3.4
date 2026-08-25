@@ -36,6 +36,16 @@ Keeping the environment outside OneDrive or another cloud-synchronised folder is
 
 ## Option 2: use standard venv and pip
 
+On Windows PowerShell, the equivalent automated setup is:
+
+```powershell
+.\setup_environment.ps1
+.\.venv\Scripts\Activate.ps1
+```
+
+This creates `.venv` inside the workflow directory and keeps the dependency
+clones in the repository's ignored `.dependencies` directory.
+
 ```bash
 python3.12 -m venv "$HOME/.venvs/digibatt-d34"
 source "$HOME/.venvs/digibatt-d34/bin/activate"
