@@ -2,5 +2,12 @@
 
 from .battfeed_client import BattfeedHttpClient
 from .profile import TestProfile, TestStep
+from .selection import SelectionResult, evaluate_and_select_profile
 
-__all__ = ["BattfeedHttpClient", "TestProfile", "TestStep"]
+__all__ = [
+    "BattfeedHttpClient",
+    "SelectionResult",
+    "TestProfile",
+    "TestStep",
+    "evaluate_and_select_profile",
+]

@@ -95,6 +95,18 @@ master evaluates them with the shared DoE objective. The JSON store remains
 separate and is reserved for proposed or generated profiles sent through
 `POST /profiles`.
 
+After the master DoE stage has generated a candidate, the `Hybrid Testing
+profile selection` stage evaluates every retrieved historical profile with the
+same Sobol objective. BDF currents are converted to the PyBaMM sign convention
+at this scoring boundary. For a multi-step historical protocol, the current
+implementation uses the mean of the per-step objective values. The objective is
+maximised and, following the original Hybrid Testing Pipeline rule, a historical
+profile wins an exact tie. The complete comparison is written to
+`outputs/<run-id>/hybrid/selection_result.json`. When `write_back = true` and
+the generated candidate wins, the same stage stores it through `POST /profiles`.
+Historical winners are not posted again. The `write_back` object in the result
+records whether the request was performed.
+
 Useful checks are:
 
 ```bash

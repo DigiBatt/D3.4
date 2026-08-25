@@ -88,8 +88,8 @@ enabled = true
 service_url = "http://127.0.0.1:8000"
 timeout_second = 10.0
 requirement = "voltage sensitivity"
-# Write-back is connected in a later integration step.
-write_back = false
+# Store a newly generated profile through POST /profiles when it wins selection.
+write_back = true
 
 [trigger]
 schema_file = "schemas/test_request.schema.json"
