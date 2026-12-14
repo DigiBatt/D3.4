@@ -5,7 +5,6 @@
 ``--profiles`` writes the inputs and expected voltages for the checks in Simulink, fmu/check_simulink.m.
 """
 import argparse
-import json
 import shutil
 from pathlib import Path
 
@@ -150,6 +149,9 @@ def main(fmu, profiles=None):
     low = np.arange(0.0, 901.0)
     compare("past empty, limits reported", cell.run(low, 20, values=down), reference(document, low, current=down, soc=0.2))
     check("within the limits at first and outside at the end", cell.run(low, 20, values=down)["WITHIN_LIMITS"][[1, -1]].tolist() == [1.0, 0.0])
+
+    full_cell = cell.run(np.arange(0.0, 61.0), 100, values=np.full(61, 0.1))
+    check("above 100 % outside the limits, although the voltage is not", full_cell["Voltage_V"][-1] < 4.2 and full_cell["WITHIN_LIMITS"][-1] == 0)
 
     # Step size, for an input that is constant within the steps.
     fine = cell.run(time, 60, values=load)

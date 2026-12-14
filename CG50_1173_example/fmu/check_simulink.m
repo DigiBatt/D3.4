@@ -17,11 +17,8 @@ function bad = run_case(kind, file, step)
 data = readmatrix(file); model = ['fmu_' kind]; cell = [model '/Cell'];
 new_system(model); close = onCleanup(@() bdclose(model));
 add_block('simulink_extras/FMU Import/FMU', cell, 'FMUName', 'cell.fmu');
-names = fieldnames(get_param(cell, 'DialogParameters'));
 set_param(cell, 'SET_START_SOC_pc', '60');
-sampling = names(~cellfun(@isempty, regexp(names, '(SampleTime|StepSize)$', 'once')));
-assert(~isempty(sampling), 'no parameter for the step size among: %s', strjoin(names', ', '));
-set_param(cell, sampling{1}, num2str(step));
+set_step(cell, step);
 add_block('simulink/Sources/Constant', [model '/Switch'], 'Value', num2str(strcmp(kind, 'power')));
 add_block('simulink/Sources/Constant', [model '/Zero'], 'Value', '0');
 add_line(model, 'Switch/1', 'Cell/3');
@@ -55,4 +52,20 @@ span = max(data(:, column)) - min(data(:, column));
 bad = ~(volts < 2e-4 && percent < 2e-3);
 text = {'ok  ', 'FAIL'};
 fprintf('%s %s: %d steps of %g s over %.2f V, largest difference %.4f mV and %.5f %% state of charge\n', text{1 + bad}, kind, n - 1, step, span, 1e3 * volts, percent);
+end
+
+function set_step(cell, step)
+% The communication step of the block. Its name has changed between releases, so the settings are searched.
+names = fieldnames(get_param(cell, 'ObjectParameters'));
+found = names(~cellfun(@isempty, regexpi(names, 'sampletime|stepsize|communication', 'once')));
+order = [find(strcmp(found, 'FMUSampleTime')); find(contains(found, 'Communication')); find(contains(found, 'StepSize')); (1:numel(found))'];
+for k = unique(order, 'stable')'
+    try
+        set_param(cell, found{k}, num2str(step));
+        fprintf('     step of %g s set with %s\n', step, found{k});
+        return
+    catch
+    end
+end
+error('the step size cannot be set; settings found: %s', strjoin(found', ', '));
 end

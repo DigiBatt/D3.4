@@ -1,6 +1,5 @@
 """Write the twin of cell 1173 and run its stored model with battwin instead of the fitting code."""
 import json
-from pathlib import Path
 
 import numpy as np
 from battwin import ModelBinding, new_envelope, save, validate_dict
