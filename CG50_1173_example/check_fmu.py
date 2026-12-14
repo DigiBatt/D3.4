@@ -168,6 +168,8 @@ def main(fmu, profiles=None):
     cell.slave.setFMUState(saved)
     check("restoring a saved state", np.array_equal(cell.get(), kept) and not np.array_equal(moved, kept))
     cell.slave.freeFMUState(saved)
+    cell.slave.reset()
+    check("a reset gives the state at the beginning", np.array_equal(cell.get(), Cell(fmu).get()))
     compare("after a reset", cell.run(time, 60, values=load), expected)
     other.start(30); cell.put(CURRENT_IN_A=-5); cell.step(60)
     check("two cells do not affect each other", other.get(["SoC_pc"])[0], 30.0)
