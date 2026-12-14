@@ -11,5 +11,4 @@ pandas==2.2.2
 pyarrow==16.1.0
 pybamm==26.12.0.0
 scipy==1.13.1
-# Until battwin 0.5.0 is released, then battwin[sim,data]==0.5.0
-battwin[sim,data] @ git+https://github.com/DigiBatt/battwin@4f7583a5664a6a809075dcc42c46d808d8ebf7d7
+battwin[sim,data]==0.5.0rc1
