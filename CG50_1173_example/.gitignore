@@ -1,0 +1,3 @@
+results/*
+!results/cg50-1173.ecm-ps.json
+!results/cg50-1173.twin.json
