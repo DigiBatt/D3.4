@@ -46,4 +46,4 @@ jobs:
           products: Simulink
       - uses: matlab-actions/run-command@v2
         with:
-          command: addpath('CG50_1173_example/fmu'); check_simulink('results/cg50-1173.fmu', 'results/profile.csv')
+          command: addpath('CG50_1173_example/fmu'); check_simulink('results/cg50-1173.fmu', 'results/simulink')

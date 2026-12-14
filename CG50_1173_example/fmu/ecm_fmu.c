@@ -3,7 +3,7 @@
    The tables come from model_data.h, which export_fmu.py writes from a twin. The circuit is an open-circuit
    voltage, a series resistance and N_RC RC elements, all depending on the state of charge. A positive current
    charges the cell, as in the Battery Data Format. Within a step the input is constant, and each RC element is
-   advanced with the exact solution for constant parameters over at most one second.
+   advanced with the exact solution for constant parameters over at most one second, or a tenth when a power is given.
    Plain C99 without dependencies. */
 #include <math.h>
 #include <stdio.h>
@@ -15,6 +15,7 @@
 #include "fmi2Functions.h"
 
 #define MAX_SUBSTEP 1.0
+#define MAX_SUBSTEP_POWER 0.1 /* at a given power the current changes within a step */
 
 /* Value references, in the order of modelDescription.xml. R and tau of element k follow at VR_RC + 2 k. */
 enum {
@@ -85,7 +86,7 @@ static void start(State *s) {
 }
 
 static int advance(State *s, double h) {
-    int steps = (int)ceil(h / MAX_SUBSTEP - 1e-9), all = 1, n, k;
+    int steps = (int)ceil(h / (s->power_switch < 0.5 ? MAX_SUBSTEP : MAX_SUBSTEP_POWER) - 1e-9), all = 1, n, k;
     double dt;
     if (steps < 1) steps = 1;
     dt = h / steps;
@@ -200,6 +201,10 @@ FMI2_Export fmi2Status fmi2SetReal(fmi2Component component, const fmi2ValueRefer
     for (i = 0; i < n; i++) {
         double *own = variable(&c->s, vr[i]);
         if (!own) { message(c, fmi2Error, "this variable cannot be set"); return fmi2Error; }
+        if (vr[i] == VR_START_SOC && c->s.initialised) {
+            message(c, fmi2Error, "SET_START_SOC_pc can only be set before the simulation starts");
+            return fmi2Error;
+        }
         if (!isfinite(value[i])) { message(c, fmi2Error, "an input is not a number"); return fmi2Error; }
         *own = value[i];
     }
@@ -209,7 +214,7 @@ FMI2_Export fmi2Status fmi2SetReal(fmi2Component component, const fmi2ValueRefer
 FMI2_Export fmi2Status fmi2DoStep(fmi2Component component, fmi2Real time, fmi2Real h, fmi2Boolean keep) {
     Cell *c = component;
     (void)time; (void)keep;
-    if (!(h >= 0.0)) { message(c, fmi2Error, "the step size must not be negative"); return fmi2Error; }
+    if (!(h >= 0.0 && h <= 1e7)) { message(c, fmi2Error, "the step size must lie between 0 and 1e7 s"); return fmi2Error; }
     if (h > 0.0 && !advance(&c->s, h)) {
         message(c, fmi2Warning, "the cell cannot deliver this power; its largest power was used");
         return fmi2Warning;

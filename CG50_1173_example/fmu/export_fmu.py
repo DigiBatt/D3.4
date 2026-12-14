@@ -35,6 +35,17 @@ UNITS = {"A": 'A="1"', "V": 'kg="1" m="2" s="-3" A="-1"', "W": 'kg="1" m="2" s="
          "Ohm": 'kg="1" m="2" s="-3" A="-2"', "s": 's="1"', "%": 'factor="0.01"'}
 
 
+NOTES = [
+    "A positive current or power charges the cell.",
+    "100 % state of charge is the nominal capacity in the twin, resources/twin.json.",
+    "The model holds for the currents and the temperature it was fitted to. The description in the twin names them. The FMU does not check the current.",
+    "The FMU reports limits and does not enforce them. Stop the cell when WITHIN_LIMITS is 0: beyond that point the values have no meaning.",
+    "A power the cell cannot reach gives its largest power and the status fmi2Warning.",
+    "An input is held constant during a step. Use steps no longer than those in which the load changes.",
+    "The temperature and ageing have no effect, so there are no inputs for them.",
+]
+
+
 def variables(rc: int) -> list[dict]:
     """The variables in the order of the value references in ecm_fmu.c."""
     given = lambda name, unit, start, text: {"name": name, "causality": "input", "unit": unit, "start": start, "description": text}
@@ -62,7 +73,10 @@ def table(name: str, value, where: str) -> dict[str, list[float]]:
         return {"x": [0.0], "y": [float(value)]}
     if "z" in value:
         raise SystemExit(f"{where} is a table over temperature, which the FMU does not support yet")
-    return {"x": [float(v) for v in value["x"]], "y": [float(v) for v in value["y"]]}
+    x, y = ([float(v) for v in value[axis]] for axis in "xy")
+    if len(x) != len(y) or any(b <= a for a, b in zip(x, x[1:])):
+        raise SystemExit(f"{where} needs as many values as points, and points that increase")
+    return {"x": x, "y": y}
 
 
 def header(document: dict) -> tuple[str, int]:
@@ -70,6 +84,8 @@ def header(document: dict) -> tuple[str, int]:
     cell, circuit = document["Parameterisation"]["Cell"], document["Parameterisation"]["Circuit"]
     if "Open-circuit voltage [V]" not in circuit:
         raise SystemExit("the model has separate open-circuit voltages for charge and discharge, which the FMU does not support yet")
+    if missing := [name for name in ("Lower voltage cut-off [V]", "Upper voltage cut-off [V]") if name not in cell]:
+        raise SystemExit(f"the model states no {' and no '.join(missing)}")
     rc = int(cell["Number of RC elements"])
     lines = ["/* Written by export_fmu.py. Do not edit. */", "typedef struct { int n; const double *x, *y; } Table;", f"#define N_RC {rc}",
              f"#define CAPACITY_AH {float(cell['Nominal cell capacity [A.h]'])!r}", f"#define LOWER_VOLTAGE {float(cell['Lower voltage cut-off [V]'])!r}",
@@ -107,8 +123,9 @@ def description(title: str, text: str, guid: str, listed: list[dict], created: s
                    f'description={quoteattr(item["description"])}><Real{unit}{start}/></ScalarVariable>')
     outputs = [n for n, item in enumerate(listed, 1) if item["causality"] == "output"]
     out += ["  </ModelVariables>", "  <ModelStructure>"]
-    for part in ("Outputs", "InitialUnknowns"):
-        out += [f"    <{part}>", *[f'      <Unknown index="{n}"/>' for n in outputs], f"    </{part}>"]
+    # An input acts during the next step, so no output depends on it at the same moment. At the start it does.
+    for part, known in (("Outputs", ""), ("InitialUnknowns", "1 2 3 4")):
+        out += [f"    <{part}>", *[f'      <Unknown index="{n}" dependencies="{known}"/>' for n in outputs], f"    </{part}>"]
     return "\n".join([*out, "  </ModelStructure>", "</fmiModelDescription>"]) + "\n"
 
 
@@ -153,7 +170,7 @@ def export(twin_path: Path, target: Path, model: str | None = None) -> Path:
         rows = "".join(f"<tr><td>{v['name']}</td><td>{v['causality']}</td><td>{v['unit'] or ''}</td><td>{html.escape(v['description'])}</td></tr>" for v in listed)
         (folder / "documentation/index.html").write_text(
             f"<!DOCTYPE html><html lang='en'><meta charset='utf-8'><title>{html.escape(title)}</title><h1>{html.escape(title)}</h1><p>{html.escape(text)}</p>"
-            "<p>The temperature has no effect. The twin the model was made from is in resources/twin.json.</p>"
+            f"<h2>Limits</h2><ul>{''.join(f'<li>{note}</li>' for note in NOTES)}</ul><h2>Signals</h2>"
             f"<table border='1'><tr><th>Name</th><th>Kind</th><th>Unit</th><th>Meaning</th></tr>{rows}</table></html>\n", encoding="utf-8")
         created = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         (folder / "modelDescription.xml").write_text(description(title, text, guid, listed, created), encoding="utf-8")

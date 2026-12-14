@@ -7,7 +7,7 @@ from battwin import ModelBinding, new_envelope, save, validate_dict
 from battwin.ecm import validate_ecm_ps_file
 from battwin.sim import simulate
 
-from fit_1173 import HERE, SPECIFICATION, cut, load, rmse, segments
+from fit_1173 import HERE, SPECIFICATION, cut, prepare, rmse
 
 
 def main():
@@ -20,13 +20,9 @@ def main():
         "models": [ModelBinding(kind="custom", name=document["Header"]["Title"], inline=document)]})
     assert validate_dict(twin.to_dict()) == []
     save(twin, HERE / "results/cg50-1173.twin.json")
-    data, steps = load()
-    found, full = segments(data, steps)
-    longs = [(a, b) for kind, a, b in found if kind == "step"]
-    capacity = document["Parameterisation"]["Cell"]["Nominal cell capacity [A.h]"]
-    soc = lambda n: 1 - n * 0.4889 / capacity
+    data, full, _, longs, _, soc_of, _, _ = prepare()
     out = {}
-    for name, (a, b), start in [("1C discharge", full, 1.0)] + [(f"step from {100 * soc(n):.0f} %", longs[n], soc(n)) for n in (0, 4, 8)]:
+    for name, (a, b), start in [("1C discharge", full, 1.0)] + [(f"step from {100 - 10 * n} %", longs[n], soc_of[longs[n][0] - 1]) for n in (0, 4, 8)]:
         t, i, v, keep = cut(data, a, b)
         result = simulate(twin, {"test_time_second": t.tolist(), "current_ampere": i.tolist()}, initial_soc=float(start))
         times = result.columns["test_time_second"]

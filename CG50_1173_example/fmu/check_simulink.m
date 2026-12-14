@@ -1,29 +1,58 @@
-function check_simulink(fmu, profile)
-% Run the FMU in Simulink on a current profile and compare the voltage with the one FMPy gave.
-%   check_simulink('cg50-1173.fmu', 'profile.csv')     columns: time in s, current in A, voltage in V
-data = readmatrix(profile);
-[folder, name, ending] = fileparts(fmu);
+function check_simulink(fmu, folder)
+% Run the FMU in Simulink and compare it with the expected values that check_fmu.py --profiles wrote.
+%   check_simulink('results/cg50-1173.fmu', 'results/simulink')
+% Three cases: a current that changes between charge and discharge, a power, and a load that follows the voltage of
+% the cell through a lag, solved with a variable step.
+fmu = char(java.io.File(fmu).getCanonicalPath()); folder = char(java.io.File(folder).getCanonicalPath());
 work = tempname; mkdir(work); copyfile(fmu, fullfile(work, 'cell.fmu')); old = cd(work); restore = onCleanup(@() cd(old));
-model = 'fmu_check'; new_system(model);
-add_block('simulink_extras/FMU Import/FMU', [model '/Cell'], 'FMUName', 'cell.fmu');
-ports = get_param([model '/Cell'], 'Ports');
-fprintf('%s%s: %d inputs, %d outputs\n', name, ending, ports(1), ports(2));
-assignin('base', 'current', [data(:,1), data(:,2)]);
-add_block('simulink/Sources/From Workspace', [model '/Current'], 'VariableName', 'current', 'Interpolate', 'off', 'SampleTime', '1', 'OutputAfterFinalValue', 'Holding final value');
+fprintf('Simulink %s\n', version('-release'));
+failed = 0;
+failed = failed + run_case('current', fullfile(folder, 'current.csv'), 1);
+failed = failed + run_case('power', fullfile(folder, 'power.csv'), 1);
+failed = failed + run_case('loop', fullfile(folder, 'loop.csv'), 0.1);
+assert(failed == 0, '%d of 3 cases failed', failed);
+end
+
+function bad = run_case(kind, file, step)
+data = readmatrix(file); model = ['fmu_' kind]; cell = [model '/Cell'];
+new_system(model); close = onCleanup(@() bdclose(model));
+add_block('simulink_extras/FMU Import/FMU', cell, 'FMUName', 'cell.fmu');
+names = fieldnames(get_param(cell, 'DialogParameters'));
+set_param(cell, 'SET_START_SOC_pc', '60');
+sampling = names(~cellfun(@isempty, regexp(names, '(SampleTime|StepSize)$', 'once')));
+assert(~isempty(sampling), 'no parameter for the step size among: %s', strjoin(names', ', '));
+set_param(cell, sampling{1}, num2str(step));
+add_block('simulink/Sources/Constant', [model '/Switch'], 'Value', num2str(strcmp(kind, 'power')));
 add_block('simulink/Sources/Constant', [model '/Zero'], 'Value', '0');
-add_line(model, 'Current/1', 'Cell/1'); add_line(model, 'Zero/1', 'Cell/2'); add_line(model, 'Zero/1', 'Cell/3');
-add_block('simulink/Sinks/To Workspace', [model '/Voltage'], 'VariableName', 'voltage', 'SaveFormat', 'Array', 'SampleTime', '1');
-add_line(model, 'Cell/1', 'Voltage/1');
-for k = 2:ports(2)
+add_line(model, 'Switch/1', 'Cell/3');
+if strcmp(kind, 'loop')
+    % Current = -voltage / 1.2 Ohm, through a lag of 5 s that starts at zero.
+    add_block('simulink/Math Operations/Gain', [model '/Load'], 'Gain', '-1/1.2');
+    add_block('simulink/Continuous/Transfer Fcn', [model '/Lag'], 'Numerator', '1', 'Denominator', '[5 1]');
+    add_line(model, 'Cell/1', 'Load/1'); add_line(model, 'Load/1', 'Lag/1'); add_line(model, 'Lag/1', 'Cell/1'); add_line(model, 'Zero/1', 'Cell/2');
+    solver = {'SolverType', 'Variable-step', 'Solver', 'ode45', 'RelTol', '1e-8', 'AbsTol', '1e-10'};
+else
+    assignin('base', 'given', data(:, 1:2));
+    add_block('simulink/Sources/From Workspace', [model '/Given'], 'VariableName', 'given', 'Interpolate', 'off', 'SampleTime', num2str(step), 'OutputAfterFinalValue', 'Holding final value');
+    used = 1 + strcmp(kind, 'power');
+    add_line(model, 'Given/1', sprintf('Cell/%d', used)); add_line(model, 'Zero/1', sprintf('Cell/%d', 3 - used));
+    solver = {'SolverType', 'Fixed-step', 'Solver', 'FixedStepDiscrete', 'FixedStep', num2str(step)};
+end
+for out = {'Voltage', 1; 'Charge', 4}'
+    add_block('simulink/Sinks/To Workspace', [model '/' out{1}], 'VariableName', lower(out{1}), 'SaveFormat', 'Array', 'SampleTime', num2str(step));
+    add_line(model, sprintf('Cell/%d', out{2}), [out{1} '/1']);
+end
+ports = get_param(cell, 'Ports');
+for k = setdiff(1:ports(2), [1 4])
     block = sprintf('%s/End%d', model, k); add_block('simulink/Sinks/Terminator', block); add_line(model, sprintf('Cell/%d', k), sprintf('End%d/1', k));
 end
-result = sim(model, 'StopTime', num2str(data(end,1)), 'SolverType', 'Fixed-step', 'Solver', 'FixedStepDiscrete', 'FixedStep', '1');
-voltage = result.voltage; n = min(numel(voltage), size(data, 1));
-best = inf;
-for shift = 0:1   % Simulink shows the output at the start of a step, FMPy at its end
-    difference = max(abs(voltage(1+shift:n) - data(1:n-shift, 3))); if difference < best, best = difference; used = shift; end
-end
-fprintf('Simulink %s: %d steps, largest difference to FMPy %.4f mV (shift %d)\n', version('-release'), n, 1e3 * best, used);
-bdclose(model);
-assert(1e3 * best < 1, 'the voltages differ');
+result = sim(model, 'StopTime', num2str(data(end, 1)), solver{:});
+n = size(data, 1); column = size(data, 2) - 1;
+assert(numel(result.voltage) == n, '%s: %d values instead of %d', kind, numel(result.voltage), n);
+% The first value is left out: an importing tool may show the output before it has read the input.
+volts = max(abs(result.voltage(2:end) - data(2:end, column))); percent = max(abs(result.charge(2:end) - data(2:end, column + 1)));
+span = max(data(:, column)) - min(data(:, column));
+bad = ~(volts < 2e-4 && percent < 2e-3);
+text = {'ok  ', 'FAIL'};
+fprintf('%s %s: %d steps of %g s over %.2f V, largest difference %.4f mV and %.5f %% state of charge\n', text{1 + bad}, kind, n - 1, step, span, 1e3 * volts, percent);
 end

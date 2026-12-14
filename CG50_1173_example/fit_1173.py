@@ -5,8 +5,12 @@ the two time constants do not. The open-circuit voltage joins the voltages after
 
 Cross-validation  Every second 10 % discharge step is left out of the fit and predicted, then the other five.
                   This also sets how strongly neighbouring resistances are tied together.
+                  The rest voltages after the left-out steps stay in the open-circuit voltage.
 Final fit         All ten pulses, all ten steps and the rests after them.
-Test              The complete 1C discharge measured before the pulse test. No fit and no choice uses it.
+Test              The complete 1C discharge measured before the pulse test. It is not used in the fit or to choose
+                  the smoothing. It is no blind test: its error was known while the form of the model was being
+                  developed, its capacity defines 100 % state of charge, and the cycler sized the ten steps from it.
+                  sensitivity_1173.py shows how much the result depends on the choices made here.
 
 Currents are positive on charge, as in BDF. State of charge is counted from the full charge, with the
 capacity of the 1C discharge as 100 %.
@@ -131,7 +135,8 @@ def document(p, capacity, report):
     }
 
 
-def main():
+def prepare():
+    """The measurement, its parts, the state of charge of every sample and the points of the open-circuit voltage."""
     data, steps = load()
     found, full = segments(data, steps)
     pulses, longs = ([(a, b) for kind, a, b in found if kind == k] for k in ("pulse", "step"))
@@ -140,9 +145,17 @@ def main():
     dt = np.diff(data["t"], prepend=data["t"][0])
     soc_of = 1 + np.cumsum(np.where(np.arange(len(dt)) > begin, data["i"] * dt, 0)) / 3600 / capacity
     rests = np.array([a - 1 for a, _ in pulses] + [longs[-1][1] - 1])
-    nodes, levels = soc_of[rests][::-1], data["v"][rests][::-1]
-    curve = PchipInterpolator(nodes, levels)
-    ocv = lambda s: curve(np.clip(s, nodes[0], nodes[-1]))
+    return data, full, pulses, longs, capacity, soc_of, soc_of[rests][::-1], data["v"][rests][::-1]
+
+
+def joined(nodes, levels, kind=PchipInterpolator):
+    curve = kind(nodes, levels)
+    return lambda s: curve(np.clip(s, nodes[0], nodes[-1]))
+
+
+def main():
+    data, full, pulses, longs, capacity, soc_of, nodes, levels = prepare()
+    ocv = joined(nodes, levels)
     print(f"capacity {capacity:.3f} Ah, {len(pulses)} pulses, {len(longs)} steps")
     print("open circuit", " ".join(f"{100 * s:.0f}%:{v:.3f}" for s, v in zip(nodes, levels)))
 

@@ -650,13 +650,13 @@
   "state_history": [],
   "data": [],
   "provenance": {
-    "created": "2026-12-14T20:45:30.903385Z",
+    "created": "2026-12-14T22:19:35.260518Z",
     "created_by": "DigiBatt D3.4",
     "tool": "battwin/0.4.1"
   },
   "version": {
     "number": 1,
     "changed": [],
-    "timestamp": "2026-12-14T20:45:30.903385Z"
+    "timestamp": "2026-12-14T22:19:35.260518Z"
   }
 }
