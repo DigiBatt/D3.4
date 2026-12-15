@@ -3,7 +3,7 @@
    The tables come from model_data.h, which export_fmu.py writes from a twin. The circuit is an open-circuit
    voltage, a series resistance and N_RC RC elements, all depending on the state of charge. A positive current
    charges the cell, as in the Battery Data Format. Within a step the input is constant, and each RC element is
-   advanced with the exact solution for constant parameters over at most one second, or a tenth when a power is given.
+   advanced with the exact solution for constant parameters over at most one second, or 0.05 s when a power is given.
    Plain C99 without dependencies. */
 #include <math.h>
 #include <stdio.h>
@@ -15,7 +15,7 @@
 #include "fmi2Functions.h"
 
 #define MAX_SUBSTEP 1.0
-#define MAX_SUBSTEP_POWER 0.1 /* at a given power the current changes within a step */
+#define MAX_SUBSTEP_POWER 0.05 /* at a given power the current changes within a step */
 
 /* Value references, in the order of modelDescription.xml. R and tau of element k follow at VR_RC + 2 k. */
 enum {

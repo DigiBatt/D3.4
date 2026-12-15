@@ -11,7 +11,7 @@ simulated input data and does not start laboratory equipment as of now.
 
 ## Repository structure
 
-The repository has two main parts.
+The repository has three main parts.
 
 ### Main D3.4 workflow
 
@@ -28,6 +28,16 @@ This is the main tested D3.4 integration workflow. It contains:
 
 Detailed instructions are provided in the
 [workflow README](DigiBatt_D3_4_master_workflow/README.md).
+
+### Example with a real cell
+
+[`CG50_example/`](CG50_example/)
+
+The twin of a measured BAK N21700CG-50 cell. The cell and its rate test are read
+from the project database, an equivalent circuit is fitted to two discharges, and
+the twin predicts the other three. The results are written as BattINFO records,
+and the twin is exported as an FMU for Simulink. Details are in the
+[README of the example](CG50_example/README.md).
 
 ### D2.2 PyBOP 26.3 upgrade
 
@@ -77,6 +87,20 @@ The following checks completed successfully:
 Selected output files from the successful runs are available in:
 
 [`DigiBatt_D3_4_master_workflow/evidence/`](DigiBatt_D3_4_master_workflow/evidence/)
+
+## Container
+
+One container holds the main workflow and the example. From the repository root:
+
+```bash
+docker build -t digibatt-d34 .
+docker run --name d34 digibatt-d34
+docker cp d34:/work/results .
+```
+
+Add `workflow` or `example` to the second command to run only one of them. The
+example needs a network connection, because it reads from the project database.
+The container is built and run on GitHub when one of its parts is changed.
 
 ## Quick start
 

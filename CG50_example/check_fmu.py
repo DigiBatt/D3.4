@@ -1,6 +1,6 @@
-"""Test the FMU of cell 1173: against a separate solution of its equations, against battwin and against the measurement.
+"""Test the FMU of the twin: against a separate solution of its equations, against battwin and against the measurement.
 
-    python check_fmu.py results/cg50-1173.fmu [--profiles FOLDER]
+    python check_fmu.py results/cg50-44.fmu [--profiles FOLDER]
 
 ``--profiles`` writes the inputs and expected voltages for the checks in Simulink, fmu/check_simulink.m.
 """
@@ -15,7 +15,7 @@ from battwin.sim import simulate
 from fmpy.fmi2 import FMU2Slave
 from fmpy.validation import validate_fmu
 
-from fit_1173 import HERE, cut, prepare, rmse
+from model import RESULTS, measured
 
 UNITS = {"CURRENT_IN_A": "A", "POWER_IN_kW": "kW", "POWER_SWITCH": None, "SET_START_SOC_pc": "%", "Voltage_V": "V", "Current_A": "A", "Power_W": "W",
          "SoC_pc": "%", "OCV_V": "V", "R0_Ohm": "Ohm", "WITHIN_LIMITS": None, "R1_Ohm": "Ohm", "Tau1_s": "s", "R2_Ohm": "Ohm", "Tau2_s": "s"}
@@ -130,7 +130,7 @@ def main(fmu, profiles=None):
     model = fmpy.read_model_description(str(fmu))
     check("valid FMI 2.0", validate_fmu(str(fmu)) == [])
     check("signals and units are as documented", {v.name: v.unit for v in model.modelVariables} == UNITS)
-    twin = load_twin(HERE / "results/cg50-1173.twin.json")
+    twin = load_twin(RESULTS / "cg50-44.twin.json")
     document = twin.models[0].inline
     cell, other = Cell(fmu), Cell(fmu, "other")
 
@@ -183,25 +183,17 @@ def main(fmu, profiles=None):
     check("refuses an input that is no number", refused(lambda: cell.put(CURRENT_IN_A=float("nan"))))
     check("refuses an endless step", refused(lambda: cell.step(float("inf"))))
 
-    # Against battwin and the measurement.
-    data, full, pulses, longs, _, _, _, _ = prepare()
-    t, i, v, _ = cut(data, *full)
+    # Against battwin and the measurement, for the 0.5C discharge, which the fit does not use.
+    t, i, v, _, n = measured()[0.5]
+    t, i, v = t[:n], i[:n], v[:n]
     grid = np.arange(0.0, np.floor(t[-1]) + 1)
     held = np.interp(np.append(grid[1:], grid[-1]), t, i)  # the cycler's value holds since the sample before
     got = cell.run(grid, 100, values=held)
     ours = simulate(twin, {"test_time_second": grid.tolist(), "current_ampere": np.interp(grid, t, i).tolist()}, initial_soc=1.0).columns
-    use = (grid > 2) & (grid <= ours["test_time_second"][-1] - 1)
-    check("1C discharge, against battwin", 1e3 * np.abs(got["Voltage_V"] - np.interp(grid, ours["test_time_second"], ours["voltage_volt"]))[use].max(), 2, "mV")
-    check("1C discharge, against the measurement (RMSE)", rmse((got["Voltage_V"] - np.interp(grid, t, v))[use]), 60, "mV")
-    begin, end = pulses[0][0] - 1, longs[-1][1]
-    t, i, v = data["t"][begin:end] - data["t"][begin], data["i"][begin:end], data["v"][begin:end]
-    grid = np.arange(0.0, np.floor(t[-1]) + 1)
-    held = i[np.searchsorted(t, np.append(grid[1:], grid[-1])).clip(max=len(t) - 1)]
-    got = cell.run(grid, 100, values=held)
-    quiet = np.abs(np.diff(held, prepend=held[0])) + np.abs(np.diff(held, append=held[-1])) < 0.1
-    error = got["Voltage_V"] - np.interp(grid, t, v)
-    check(f"whole pulse test of {grid[-1] / 3600:.1f} h, against the measurement (RMSE)", rmse(error[quiet]), 10, "mV")
-    check("the same, under load only (RMSE)", rmse(error[quiet & (np.abs(held) > 0.1)]), 15, "mV")
+    # In the first second battwin lets the current rise between two samples, and the FMU steps it.
+    use = (grid > 30) & (grid <= ours["test_time_second"][-1] - 1)
+    check("0.5C discharge, against battwin", 1e3 * np.abs(got["Voltage_V"] - np.interp(grid, ours["test_time_second"], ours["voltage_volt"]))[use].max(), 1, "mV")
+    check("0.5C discharge, against the measurement (RMSE)", 1e3 * float(np.sqrt(np.mean((got["Voltage_V"] - np.interp(grid, t, v))[use] ** 2))), 25, "mV")
 
     if profiles:
         profiles.mkdir(parents=True, exist_ok=True)

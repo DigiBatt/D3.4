@@ -1,6 +1,6 @@
 function check_simulink(fmu, folder)
 % Run the FMU in Simulink and compare it with the expected values that check_fmu.py --profiles wrote.
-%   check_simulink('results/cg50-1173.fmu', 'results/simulink')
+%   check_simulink('results/cg50-44.fmu', 'results/simulink')
 % Three cases: a current that changes between charge and discharge, a power, and a load that follows the voltage of
 % the cell through a lag, solved with a variable step.
 fmu = char(java.io.File(fmu).getCanonicalPath()); folder = char(java.io.File(folder).getCanonicalPath());

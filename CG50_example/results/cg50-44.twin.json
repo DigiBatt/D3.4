@@ -1,0 +1,302 @@
+{
+  "bte_version": "0.1.1",
+  "id": "urn:bte:bak-n21700cg-50--dlr-cell-44:2026-12-15",
+  "identity": {
+    "label": "BAK N21700CG-50, DLR cell 44",
+    "manufacturer": "BAK",
+    "model": "N21700CG-50",
+    "serial_number": "N21700-BAK-CG50-DLR-cell44",
+    "battinfo_iri": "https://w3id.org/battinfo/id/1001/cell/3sxd-h063-4dg7-a49g"
+  },
+  "specification": {
+    "battinfo_record": "https://w3id.org/battinfo/spec/yxk7-669c-bevp-mj3e",
+    "chemistry": "Li-ion",
+    "form_factor": "cylindrical",
+    "nominal_capacity_ah": 5.0,
+    "nominal_voltage_volt": 3.6
+  },
+  "models": [
+    {
+      "kind": "custom",
+      "name": "BAK N21700CG-50, DLR cell 44, 2-RC circuit",
+      "inline": {
+        "Header": {
+          "ECM-PS version": "0.2",
+          "Model": "ECM",
+          "Title": "BAK N21700CG-50, DLR cell 44, 2-RC circuit",
+          "Description": "Fitted at 25 degC to the 0.2C and 1C discharges of the cell's rate test and the rests after them. 100 % state of charge is the full cell, and the capacity is that of the 0.2C discharge.",
+          "References": [
+            "https://w3id.org/battinfo/id/1001/dataset/5t30-0j7t-aavh-6c41"
+          ],
+          "BattINFO record": "https://w3id.org/battinfo/spec/yxk7-669c-bevp-mj3e"
+        },
+        "Parameterisation": {
+          "Cell": {
+            "Nominal cell capacity [A.h]": 5.094,
+            "Lower voltage cut-off [V]": 2.5,
+            "Upper voltage cut-off [V]": 4.2,
+            "Reference temperature [K]": 298.15,
+            "Number of RC elements": 2
+          },
+          "Circuit": {
+            "Open-circuit voltage [V]": {
+              "x": [
+                0.0,
+                0.025,
+                0.05,
+                0.075,
+                0.1,
+                0.125,
+                0.15,
+                0.175,
+                0.2,
+                0.225,
+                0.25,
+                0.275,
+                0.3,
+                0.325,
+                0.35,
+                0.375,
+                0.4,
+                0.425,
+                0.45,
+                0.475,
+                0.5,
+                0.525,
+                0.55,
+                0.575,
+                0.6,
+                0.625,
+                0.65,
+                0.675,
+                0.7,
+                0.725,
+                0.75,
+                0.775,
+                0.8,
+                0.825,
+                0.85,
+                0.875,
+                0.9,
+                0.925,
+                0.95,
+                0.975,
+                1.0
+              ],
+              "y": [
+                2.8008,
+                2.95238,
+                3.04984,
+                3.13967,
+                3.18537,
+                3.2348,
+                3.2789,
+                3.32443,
+                3.36902,
+                3.4115,
+                3.44712,
+                3.47804,
+                3.50783,
+                3.53252,
+                3.5553,
+                3.58231,
+                3.60987,
+                3.63753,
+                3.66463,
+                3.69193,
+                3.71929,
+                3.74381,
+                3.76756,
+                3.79026,
+                3.81174,
+                3.83224,
+                3.8514,
+                3.86995,
+                3.88948,
+                3.91376,
+                3.94151,
+                3.97226,
+                4.00372,
+                4.03193,
+                4.05429,
+                4.07,
+                4.08206,
+                4.09312,
+                4.10587,
+                4.12711,
+                4.17967
+              ]
+            },
+            "R0 [Ohm]": {
+              "x": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "y": [
+                0.0197645,
+                0.014038,
+                0.0119076,
+                0.0114104,
+                0.0118345,
+                0.0125375,
+                0.012084,
+                0.0118143,
+                0.0126087,
+                0.0132037,
+                0.0135483
+              ]
+            },
+            "R1 [Ohm]": {
+              "x": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "y": [
+                0.0410194,
+                0.0214775,
+                0.0167392,
+                0.0156083,
+                0.0161923,
+                0.0174043,
+                0.0163859,
+                0.0156606,
+                0.0168286,
+                0.0176855,
+                0.0180641
+              ]
+            },
+            "C1 [F]": {
+              "x": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "y": [
+                181.585,
+                346.805,
+                444.973,
+                477.213,
+                460.002,
+                427.969,
+                454.567,
+                475.619,
+                442.609,
+                421.165,
+                412.337
+              ]
+            },
+            "R2 [Ohm]": {
+              "x": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "y": [
+                0.234716,
+                0.0431288,
+                0.0190038,
+                0.0128858,
+                0.0106197,
+                0.0098214,
+                0.00943491,
+                0.00900385,
+                0.00872298,
+                0.00868776,
+                0.00869578
+              ]
+            },
+            "C2 [F]": {
+              "x": [
+                0.0,
+                0.1,
+                0.2,
+                0.3,
+                0.4,
+                0.5,
+                0.6,
+                0.7,
+                0.8,
+                0.9,
+                1.0
+              ],
+              "y": [
+                2127.46,
+                11578.1,
+                26276.2,
+                38752.0,
+                47020.9,
+                50843.0,
+                52925.7,
+                55459.5,
+                57245.2,
+                57477.3,
+                57424.3
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "state_history": [],
+  "data": [
+    {
+      "kind": "bdf",
+      "uri": "https://w3id.org/battinfo/id/1001/dataset/5t30-0j7t-aavh-6c41",
+      "role": "measurement",
+      "description": "CG50 DLR cell 44 rate capability at 25 degC data"
+    },
+    {
+      "kind": "bdf",
+      "uri": "https://w3id.org/battinfo/id/1001/dataset/c6c5-1n1n-cbde-dmmb",
+      "role": "simulation",
+      "description": "CG50 DLR cell 44 virtual rate capability at 25 degC data"
+    }
+  ],
+  "provenance": {
+    "created": "2026-12-15T22:23:02.233798Z",
+    "tool": "battwin/0.5.0"
+  },
+  "version": {
+    "number": 2,
+    "previous": "sha256:24a6fbeda3f5c914c99b97933d7a8482cc234f2afd202824de091ee5f731d73b",
+    "changed": [
+      "models"
+    ],
+    "timestamp": "2026-12-15T22:23:44.060263Z"
+  }
+}

@@ -1,0 +1,8 @@
+*
+!container.sh
+!CG50_example
+!DigiBatt_D3_4_master_workflow
+CG50_example/results
+DigiBatt_D3_4_master_workflow/outputs
+DigiBatt_D3_4_master_workflow/evidence
+**/__pycache__

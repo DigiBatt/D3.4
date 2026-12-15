@@ -1,0 +1,37 @@
+{
+ "0.2C": {
+  "use": "fitted",
+  "voltage_rmse_mv": 7.0,
+  "mean_difference_mv": 1.0,
+  "capacity_difference_percent": -0.0,
+  "percent_of_nominal_voltage": 0.2
+ },
+ "0.5C": {
+  "use": "predicted",
+  "voltage_rmse_mv": 17.2,
+  "mean_difference_mv": 10.3,
+  "capacity_difference_percent": 1.6,
+  "percent_of_nominal_voltage": 0.5
+ },
+ "1C": {
+  "use": "fitted",
+  "voltage_rmse_mv": 6.0,
+  "mean_difference_mv": -0.3,
+  "capacity_difference_percent": 0.8,
+  "percent_of_nominal_voltage": 0.2
+ },
+ "2C": {
+  "use": "predicted",
+  "voltage_rmse_mv": 45.5,
+  "mean_difference_mv": -38.2,
+  "capacity_difference_percent": -2.1,
+  "percent_of_nominal_voltage": 1.3
+ },
+ "3C": {
+  "use": "predicted",
+  "voltage_rmse_mv": 86.7,
+  "mean_difference_mv": -78.0,
+  "capacity_difference_percent": -5.5,
+  "percent_of_nominal_voltage": 2.4
+ }
+}
