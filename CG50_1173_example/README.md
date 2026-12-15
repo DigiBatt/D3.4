@@ -69,7 +69,7 @@ The open-circuit voltage comes from the voltages after the eleven rests of 30 mi
 | `R0_Ohm`, `R1_Ohm`, `Tau1_s`, `R2_Ohm`, `Tau2_s` | Ohm, s | Values in use at the present state of charge |
 | `WITHIN_LIMITS` | | 1 while voltage and state of charge are within the limits of the model |
 
-The names follow the [DigiBatt cell FMU v2.0](https://doi.org/10.5281/zenodo.17234801) where the meaning is the same. Temperature, state of health and nominal capacity are inputs there and not here. Its documentation does not state the sign of `Power_W`.
+The names follow the published [DigiBatt cell FMU v2.0](https://doi.org/10.5281/zenodo.17234801) where the meaning is the same.
 
 Before you use it:
 
