@@ -47,3 +47,36 @@ jobs:
       - uses: matlab-actions/run-command@v2
         with:
           command: addpath('CG50_1173_example/fmu'); check_simulink('results/cg50-1173.fmu', 'results/simulink')
+
+  # A car model in Simulink with the cell as an FMU; its log is stored as records and repeated with battwin.
+  drive-cycle:
+    needs: container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: results
+          path: results
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          products: Simulink
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: addpath('CG50_1173_example/drive_cycle'); drive_cycle('results/cg50-1173.fmu', 'CG50_1173_example/drive_cycle/uddscol.txt', 'results/drive_cycle.csv', 5); fid = fopen('results/release.txt', 'w'); fprintf(fid, '%s', version('-release')); fclose(fid);
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Store the run as records and repeat it with battwin
+        run: |
+          python -m pip install "battwin[sim,records]==0.5.0" numpy==2.0.0 scipy==1.13.1
+          cp results/cg50-1173.twin.json CG50_1173_example/results/
+          python CG50_1173_example/drive_cycle/store_run.py results/drive_cycle.csv results/drive-cycle-records "$(cat results/release.txt)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drive-cycle
+          path: |
+            results/drive_cycle.csv
+            results/drive_cycle.car.json
+            results/drive-cycle-records
+
