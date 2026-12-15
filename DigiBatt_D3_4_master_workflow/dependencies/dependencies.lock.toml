@@ -1,11 +1,6 @@
-# Exact upstream revisions used for the DigiBatt D3.4 integration.
+# Exact upstream revision used for the DigiBatt D3.4 integration.
 
 [bdat]
 repository = "https://github.com/DigiBatt/bdat.git"
 commit = "8fe5277e61d7128d7ca920effb05e1cc20ca2ba5"
 expected_version = "0.28.0"
-
-[cold]
-repository = "https://github.com/DigiBatt/cold.git"
-commit = "0e7a4b5e107531d949c3eaa0cd8b9027e601b2bf"
-expected_version = "0.1.0"

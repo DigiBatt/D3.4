@@ -1,7 +1,7 @@
 # D3.4 – Digital twin integration
 
 This repository accompanies DigiBatt deliverable D3.4. It contains the tested
-Python workflow used to connect battfeed, BDAT, PyBOP, PyBaMM, SALib, COLD and
+Python workflow used to connect battfeed, BDAT, PyBOP, PyBaMM, SALib, BattINFO and
 battwin, together with notebooks from the earlier D2.2 work updated for
 PyBOP 26.3.
 
@@ -23,7 +23,7 @@ This is the main tested D3.4 integration workflow. It contains:
 - workflow configuration;
 - JSON schemas and contract tests;
 - environment and dependency installation scripts;
-- pinned BDAT and COLD revisions;
+- pinned BDAT revision;
 - selected evidence from successful runs.
 
 Detailed instructions are provided in the
@@ -46,9 +46,9 @@ master workflow.
 
 ## Dependency handling
 
-BDAT and COLD are not copied into this repository.
+BDAT is not copied into this repository.
 
-The workflow installs the exact tested upstream revisions recorded in:
+The workflow installs the exact tested upstream revision recorded in:
 
 [`DigiBatt_D3_4_master_workflow/dependencies/dependencies.lock.toml`](DigiBatt_D3_4_master_workflow/dependencies/dependencies.lock.toml)
 
@@ -70,7 +70,7 @@ The following checks completed successfully:
 - SALib sensitivity analysis;
 - design-of-experiments processing;
 - JSON test-request validation;
-- COLD semantic-record generation;
+- BattINFO record generation;
 - battwin envelope generation;
 - manifest and provenance recording.
 

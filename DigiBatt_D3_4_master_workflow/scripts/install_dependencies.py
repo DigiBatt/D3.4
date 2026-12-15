@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Clone and install pinned BDAT and COLD revisions for DigiBatt D3.4.
+"""Clone and install the pinned BDAT revision for DigiBatt D3.4.
 
 This script never runs git add, git commit, or git push.
-It uses separate dependency clones and disables their push URLs.
+It uses a separate dependency clone and disables its push URL.
 """
 
 from __future__ import annotations
@@ -129,7 +129,7 @@ def main() -> int:
 
     args.source_root.mkdir(parents=True, exist_ok=True)
 
-    for name in ("bdat", "cold"):
+    for name in ("bdat",):
         install_one(
             name,
             lock[name],
@@ -146,9 +146,8 @@ def main() -> int:
             sys.executable,
             "-c",
             (
-                "import bdat, cold; "
-                "print('BDAT', bdat.get_version(), bdat.__file__); "
-                "print('COLD', cold.__version__, cold.__file__)"
+                "import bdat; "
+                "print('BDAT', bdat.get_version(), bdat.__file__)"
             ),
         ]
     )

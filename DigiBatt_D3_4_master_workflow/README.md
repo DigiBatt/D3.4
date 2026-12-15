@@ -1,6 +1,6 @@
 # DigiBatt D3.4 digital twin workflow
 
-This repository contains the Python workflow prepared for DigiBatt deliverable D3.4. It connects battfeed, BDAT, PyBOP, PyBaMM, SALib, COLD and battwin in one repeatable run.
+This repository contains the Python workflow prepared for DigiBatt deliverable D3.4. It connects battfeed, BDAT, PyBOP, PyBaMM, SALib, BattINFO and battwin in one repeatable run.
 
 The default run uses the battfeed simulator and a cached ECM parameter file. It checks that data and results can move through the full tool chain.
 
@@ -15,7 +15,7 @@ A normal run completes these steps:
 5. Runs a small SALib sensitivity calculation.
 6. Runs the D3.3-style design-of-experiments step.
 7. Creates and validates a JSON test request.
-8. Creates a COLD JSON-LD record.
+8. Describes the cell, the results and the proposed test as BattINFO records, also in JSON-LD.
 9. Creates and validates a battwin envelope.
 10. Writes a manifest with versions, checksums and stage status.
 
@@ -41,7 +41,7 @@ From the repository root:
 source "$HOME/.venvs/digibatt-d34/bin/activate"
 ```
 
-The setup script creates the environment, installs the requirements, installs the pinned BDAT and COLD revisions, runs the tests and runs preflight.
+The setup script creates the environment, installs the requirements, installs the pinned BDAT revision, runs the tests and runs preflight.
 
 ### Using standard venv and pip
 
@@ -55,7 +55,7 @@ python -m unittest discover -s tests -v
 python master.py preflight
 ```
 
-The dependency installer uses the exact clean upstream revisions recorded in `dependencies/dependencies.lock.toml`. No BDAT or COLD source-code modifications are required.
+The dependency installer uses the exact clean upstream revision recorded in `dependencies/dependencies.lock.toml`. No BDAT source-code modifications are required.
 
 More detail is available in `docs/INSTALLATION.md`.
 
@@ -110,7 +110,7 @@ Operator approval and laboratory safety checks are still required before any phy
 - `trigger_interface.py` — laboratory handover point
 - `schemas/` — JSON test-request schema
 - `tests/` — unit and contract tests
-- `dependencies/` — pinned BDAT and COLD revisions
+- `dependencies/` — pinned BDAT revision
 - `scripts/` — environment and dependency checks
 - `evidence/` — selected files from successful runs
 - `docs/` — installation and dependency notes
