@@ -52,16 +52,16 @@ The workflow installs the exact tested upstream revision recorded in:
 
 [`DigiBatt_D3_4_master_workflow/dependencies/dependencies.lock.toml`](DigiBatt_D3_4_master_workflow/dependencies/dependencies.lock.toml)
 
-The complete workflow was also tested using clean, unmodified BDAT and COLD
-checkouts.
+The complete workflow was also tested using a clean, unmodified BDAT
+checkout.
 
 ## Verification status
 
-The repository was verified on 4 August 2026 using Python 3.12.11.
+The repository was verified on 15 December 2026 using Python 3.12.11.
 
 The following checks completed successfully:
 
-- seven unit and contract tests;
+- eight unit and contract tests;
 - workflow preflight;
 - battfeed simulator acquisition;
 - BDAT data structuring;

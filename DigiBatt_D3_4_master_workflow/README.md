@@ -21,12 +21,11 @@ A normal run completes these steps:
 
 ## What has been tested
 
-The workflow was tested on 4 August 2026 with Python 3.12.11 and clean checkouts of:
+The workflow was tested on 15 December 2026 with Python 3.12.11 and a clean checkout of:
 
 - BDAT 0.28.0, commit `8fe5277e61d7128d7ca920effb05e1cc20ca2ba5`
-- COLD 0.1.0, commit `0e7a4b5e107531d949c3eaa0cd8b9027e601b2bf`
 
-Seven unit and contract tests passed, preflight passed, and the full workflow completed from battfeed acquisition to the battwin envelope. No changes to the BDAT or COLD source code were needed. Selected output files from the successful runs are kept in `evidence/`.
+Eight unit and contract tests passed, preflight passed, and the full workflow completed from battfeed acquisition to the battwin envelope. No changes to the BDAT source code were needed. The same test runs on GitHub when the workflow is changed. Selected output files from the successful runs are kept in `evidence/`.
 
 ## Installation
 
