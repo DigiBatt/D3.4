@@ -15,6 +15,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from master import (  # noqa: E402
     WorkflowError,
     make_ecm_parameter_values,
+    semantic_stage,
     validate_test_request,
 )
 
@@ -160,6 +161,59 @@ class ContractTests(unittest.TestCase):
         request["request_id"] = "not-a-uuid"
         with self.assertRaises(WorkflowError):
             self._write_and_validate(request)
+
+    def test_battinfo_records_keep_values_and_links(self) -> None:
+        import battinfo
+        from rdflib import Graph, Literal, URIRef
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "semantic").mkdir()
+            contents = {
+                "bdf": "data.bdf.csv",
+                "parameters": "parameters.json",
+                "simulation": "simulation.csv",
+                "test_request": "request.json",
+            }
+            artefacts = {name: root / file for name, file in contents.items()}
+            for path in artefacts.values():
+                path.write_text("{}", encoding="utf-8")
+            artefacts["test_request"].write_text(json.dumps(self._request()), encoding="utf-8")
+            context = SimpleNamespace(
+                config={
+                    "identity": {
+                        "twin_id": "urn:bte:digibatt:test-cell",
+                        "cell_name": "TestCell",
+                        "serial_number": "TEST-001",
+                        "cell_model": "Model",
+                        "manufacturer": "Manufacturer",
+                        "chemistry": "NCA",
+                        "cell_format": "cylindrical",
+                        "nominal_capacity_ah": 4.25,
+                        "nominal_voltage_volt": 3.65,
+                    }
+                },
+                run_id="test",
+                paths=SimpleNamespace(semantic=root / "semantic"),
+                artefacts=artefacts,
+            )
+            files, details = semantic_stage(context)
+            documents = json.loads(files[0].read_text(encoding="utf-8"))["@graph"]
+            graph = Graph()
+            for path in files[1:]:
+                record = json.loads(path.read_text(encoding="utf-8"))
+                # The inline context lets the test run without a network.
+                linked = battinfo.record_to_jsonld(record, path.parent.name, context="inline")
+                graph.parse(data=json.dumps(linked), format="json-ld")
+
+        self.assertEqual(len(documents), 9)
+        numbers = {str(value) for value in graph.objects() if isinstance(value, Literal)}
+        # Capacity, voltage, and current and duration of the proposed step.
+        for expected in ("4.25", "3.65", "1.0", "60.0"):
+            self.assertIn(expected, numbers)
+        linked_to_cell = set(graph.subjects(object=URIRef(details["cell"])))
+        # Two completed tests, one planned test and three datasets.
+        self.assertEqual(len(linked_to_cell), 6)
 
 
 if __name__ == "__main__":

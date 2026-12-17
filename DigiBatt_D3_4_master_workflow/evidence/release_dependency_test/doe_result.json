@@ -8,12 +8,12 @@
     "Positive electrode thickness [m]"
   ],
   "best_profile": {
-    "duration_second": 164.63910339301742,
-    "model_current_ampere": 1.33121759768938
+    "duration_second": 105.0,
+    "model_current_ampere": 1.25
   },
   "fitness": {
     "name": "sum of first-order Sobol indices",
-    "value": 2.161050041731286
+    "value": 2.160678906526912
   },
   "settings": {
     "sobol_base_samples": 2,

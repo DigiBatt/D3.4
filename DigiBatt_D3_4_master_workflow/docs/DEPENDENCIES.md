@@ -1,8 +1,8 @@
 # Dependencies
 
-The workflow uses fixed BDAT and COLD revisions so that another user can reproduce the tested setup.
+The workflow uses a fixed BDAT revision so that another user can reproduce the tested setup.
 
-## Pinned revisions
+## Pinned revision
 
 ### BDAT
 
@@ -10,21 +10,17 @@ The workflow uses fixed BDAT and COLD revisions so that another user can reprodu
 - Repository: `https://github.com/DigiBatt/bdat.git`
 - Commit: `8fe5277e61d7128d7ca920effb05e1cc20ca2ba5`
 
-### COLD
-
-- Version: `0.1.0`
-- Repository: `https://github.com/DigiBatt/cold.git`
-- Commit: `0e7a4b5e107531d949c3eaa0cd8b9027e601b2bf`
-
 The exact values are stored in:
 
 ```text
 dependencies/dependencies.lock.toml
 ```
 
+All other packages, including BattINFO, are installed from PyPI with the versions in `requirements.txt`.
+
 ## Installation
 
-The command below clones the pinned revisions and installs them into the active environment:
+The command below clones the pinned revision and installs it into the active environment:
 
 ```bash
 python scripts/install_dependencies.py
@@ -51,7 +47,7 @@ Check the installed locations with:
 
 ```bash
 python -c "import bdat; print(bdat.__file__)"
-python -c "import cold; print(cold.__file__)"
+python -c "import battinfo; print(battinfo.__version__)"
 ```
 
 Then run:
@@ -73,7 +69,7 @@ Do not change a commit hash without repeating the complete test sequence:
 
 1. Update `dependencies/dependencies.lock.toml`.
 2. Create a fresh environment.
-3. Install the new pinned revisions.
+3. Install the new pinned revision.
 4. Run the unit and contract tests.
 5. Run preflight.
 6. Run the complete workflow.

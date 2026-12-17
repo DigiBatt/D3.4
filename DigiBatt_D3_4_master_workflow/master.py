@@ -9,7 +9,7 @@ roles and records the artefacts passed between them:
     PyBOP -> optional parameter fit and DoE optimisation
     PyBaMM -> forward simulation and virtual experiments
     SALib -> sensitivity calculations used by the DoE logic
-    COLD -> linked-data description
+    BattINFO -> linked-data records
     battwin -> validated Battery Twin Envelope
 
 The default run is an integration demonstration. It collects data from the
@@ -247,7 +247,7 @@ def preflight_report(config: Mapping[str, Any]) -> dict[str, Any]:
         "pybamm": {"distribution": "pybamm", "required": True, "expected": None},
         "battfeed": {"distribution": "battfeed", "required": True, "expected": "0.5.0"},
         "battwin": {"distribution": "battwin", "required": True, "expected": "0.4.0"},
-        "cold": {"distribution": "cold", "required": bool(config["semantic"]["enabled"]), "expected": "0.1.0"},
+        "battinfo": {"distribution": "battinfo", "required": bool(config["semantic"]["enabled"]), "expected": "0.8.2"},
         "bdat": {"distribution": "bdat", "required": bool(config["bdat"]["enabled"]), "expected": "0.28.0"},
         "SALib": {"distribution": "SALib", "required": bool(config["sensitivity"]["enabled"] or config["doe"]["enabled"]), "expected": None},
         "pandas": {"distribution": "pandas", "required": True, "expected": None},
@@ -1230,63 +1230,138 @@ def validate_test_request(request_path: Path, schema_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Stage 7: COLD semantic record
+# Stage 7: BattINFO records
 # ---------------------------------------------------------------------------
 
 
 def semantic_stage(context: WorkflowContext) -> tuple[Sequence[Path], Mapping[str, Any]]:
-    from cold.models import core as core_models
+    """Describe the cell, the results of this run and the proposed test as BattINFO records.
+
+    The records are checked against the BattINFO schemas and stay on this
+    computer. Files are named relative to the folder of the records.
+    """
+    import battinfo
+    from battinfo.entities import stable_uid
 
     identity = context.config["identity"]
-    form_factor = str(identity["form_factor"]).upper()
-    if form_factor == "CR2032":
-        cell_class = core_models.CR2032Cell
-    elif form_factor == "INR18650":
-        cell_class = core_models.INR18650Cell
-    else:
-        cell_class = core_models.BatteryCell
+    source = {"type": "simulation", "name": "DigiBatt D3.4 integration workflow"}
+    saved: list[tuple[str, Path]] = []
 
-    cell = cell_class(
-        identifier=str(identity["twin_id"]),
-        label=str(identity["cell_name"]),
-        hasDataset=[relative_uri(context.artefacts["bdf"], context.paths.semantic)],
-        hasModelParameterSet=[relative_uri(context.artefacts["parameters"], context.paths.semantic)],
-        hasSimulationResult=[relative_uri(context.artefacts["simulation"], context.paths.semantic)],
-        hasRecommendedTest=[relative_uri(context.artefacts["test_request"], context.paths.semantic)],
-    )
-    cell.add_property(
-        core_models.LinkedDataValue.from_quantity(
-            float(identity["nominal_capacity_ah"]),
-            "AmpereHour",
-            quantity_label="NominalCapacity",
-            quantity_iri="https://w3id.org/emmo/domain/battery#NominalCapacity",
+    def run_uid(name: str) -> str:
+        return stable_uid(f"digibatt-d3.4:{context.run_id}:{name}")
+
+    def save(record_type: str, writer: Callable[..., dict[str, Any]], entity: Any) -> str:
+        result = writer(
+            entity,
+            source_root=context.paths.semantic / "records",
+            mode="upsert",
+            build_jsonld=False,
+            build_html=False,
+            # The links between the records of one run are known to be complete.
+            resolve_references=False,
         )
+        saved.append((record_type, Path(result["path"])))
+        return str(result["id"])
+
+    def save_test(name: str, title: str, status: str, **details: Any) -> str:
+        return save("test", battinfo.save_test, battinfo.Test(
+            uid=run_uid(f"test:{name}"),
+            name=title,
+            test_type="other",
+            cell_instance_id=cell,
+            status=status,
+            source=source,
+            **details,
+        ))
+
+    def save_dataset(artefact: str, title: str, media_type: str, **links: Any) -> str:
+        path = context.artefacts[artefact]
+        url = f"file:{relative_uri(path, context.paths.semantic)}"
+        return save("dataset", battinfo.save_dataset, battinfo.Dataset(
+            uid=run_uid(f"dataset:{artefact}"),
+            name=title,
+            access_url=url,
+            cell_instance_id=cell,
+            distributions=[{
+                "name": path.name,
+                "content_url": url,
+                "encoding_format": media_type,
+                "checksum": {"algorithm": "sha256", "value": file_sha256(path).removeprefix("sha256:")},
+            }],
+            source=source,
+            **links,
+        ))
+
+    specification = save("cell-spec", battinfo.save_cell_spec, battinfo.CellSpec(
+        uid=stable_uid(f"digibatt-d3.4:{identity['manufacturer']}:{identity['cell_model']}"),
+        name=str(identity["cell_model"]),
+        manufacturer=str(identity["manufacturer"]),
+        model=str(identity["cell_model"]),
+        format=str(identity["cell_format"]),
+        positive_electrode_basis=str(identity["chemistry"]),
+        properties={
+            "nominal_capacity": {"value": float(identity["nominal_capacity_ah"]), "unit": "Ah"},
+            "nominal_voltage": {"value": float(identity["nominal_voltage_volt"]), "unit": "V"},
+        },
+        source={"type": "other", "name": source["name"]},
+    ))
+    cell = save("cell-instance", battinfo.save_cell_instance, battinfo.Cell(
+        uid=stable_uid(f"digibatt-d3.4:{identity['twin_id']}"),
+        name=str(identity["cell_name"]),
+        serial_number=str(identity["serial_number"]),
+        cell_spec_id=specification,
+        source={"type": "other", "name": source["name"]},
+    ))
+
+    acquisition = save_test("acquisition", "Acquisition with the battfeed simulator", "completed")
+    acquired = save_dataset("bdf", "Acquired time series (BDF)", "text/csv", test_id=acquisition)
+    parameters = save_dataset("parameters", "Equivalent-circuit model parameters", "application/json")
+    simulation = save_test(
+        "simulation", "PyBaMM forward simulation", "completed", instrument="PyBaMM"
     )
-    cell.add_property(
-        core_models.LinkedDataValue.from_quantity(
-            float(identity["nominal_voltage_volt"]),
-            "Volt",
-            quantity_label="NominalVoltage",
-            quantity_iri="https://w3id.org/emmo/domain/battery#NominalVoltage",
-        )
+    save_dataset(
+        "simulation",
+        "Simulated time series",
+        "text/csv",
+        test_id=simulation,
+        is_based_on=[acquired, parameters],
     )
 
-    linked_data = cell.to_jsonld()
-    # The uploaded COLD 0.1.0 serializer exposes Pydantic field names. Convert
-    # the two JSON-LD aliases at the integration boundary while retaining all
-    # ontology-generated content unchanged.
-    if "identifier" in linked_data and "@id" not in linked_data:
-        linked_data["@id"] = linked_data.pop("identifier")
-    if "label" in linked_data and "rdfs:label" not in linked_data:
-        linked_data["rdfs:label"] = linked_data.pop("label")
+    request = read_json(context.artefacts["test_request"])
+    protocol = save("test-protocol", battinfo.save_test_spec, battinfo.TestSpec(
+        uid=run_uid("protocol"),
+        name="Protocol of the proposed test",
+        test_type="other",
+        # The schema of the request allows constant-current steps only.
+        method=[
+            {
+                "mode": "cc",
+                "direction": "charge" if step["current_ampere"] > 0 else "discharge",
+                "setpoints": {"current": {"value": abs(step["current_ampere"]), "unit": "A"}},
+                "duration": {"value": step["duration_second"], "unit": "s"},
+            }
+            for step in request["protocol"]
+        ],
+        source=source,
+    ))
+    save_test(
+        "proposed",
+        "Proposed test",
+        "planned",
+        protocol_id=protocol,
+        comment=[f"Test request {request['request_id']}. Operator approval is required."],
+    )
 
-    linked_data["digibatt:runId"] = context.run_id
-    linked_data["digibatt:generatedAt"] = utc_now()
-    output = write_json(context.paths.semantic / "cold_cell_and_workflow.jsonld", linked_data)
-    context.artefacts["cold_record"] = output
-    return [output], {
-        "cold_version": package_version("cold", "cold"),
-        "cell_class": cell_class.__name__,
+    graph = [
+        battinfo.record_to_jsonld(read_json(path), record_type)
+        for record_type, path in saved
+    ]
+    output = write_json(context.paths.semantic / "battinfo_records.jsonld", {"@graph": graph})
+    context.artefacts["battinfo_records"] = output
+    return [output, *(path for _, path in saved)], {
+        "battinfo_version": package_version("battinfo", "battinfo"),
+        "records": len(saved),
+        "cell": cell,
     }
 
 
@@ -1351,7 +1426,7 @@ def battwin_stage(context: WorkflowContext) -> tuple[Sequence[Path], Mapping[str
             "funding": "Horizon Europe grant agreement 101103997",
         },
         "extensions": {
-            "digibatt:cold_record": relative_uri(context.artefacts["cold_record"], context.paths.twin),
+            "digibatt:battinfo_records": relative_uri(context.artefacts["battinfo_records"], context.paths.twin),
             "digibatt:simulation_result": relative_uri(context.artefacts["simulation"], context.paths.twin),
             "digibatt:test_request": relative_uri(context.artefacts["test_request"], context.paths.twin),
             "digibatt:run_id": context.run_id,
@@ -1402,7 +1477,7 @@ def collect_versions() -> dict[str, str | None]:
             ("pybop", "pybop", "pybop"),
             ("pybamm", "pybamm", "pybamm"),
             ("SALib", "SALib", "SALib"),
-            ("cold", "cold", "cold"),
+            ("battinfo", "battinfo", "battinfo"),
             ("battwin", "battwin", "battwin"),
         )
     }
@@ -1468,9 +1543,9 @@ def run_workflow(config_path: Path, run_id_override: str | None, verbose: bool) 
         else:
             raise WorkflowError("The D3.4 integration run requires the DoE stage to create a test request")
         if bool(config["semantic"]["enabled"]):
-            run_stage(context, "COLD semantic record", lambda: semantic_stage(context))
+            run_stage(context, "BattINFO records", lambda: semantic_stage(context))
         else:
-            raise WorkflowError("The D3.4 integration run requires the COLD semantic stage")
+            raise WorkflowError("The D3.4 integration run requires the BattINFO stage")
         run_stage(context, "battwin envelope", lambda: battwin_stage(context))
 
         manifest = write_manifest(context, "completed")

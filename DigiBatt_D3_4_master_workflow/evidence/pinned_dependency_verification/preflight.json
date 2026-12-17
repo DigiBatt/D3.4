@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-08-04T14:14:49.671768Z",
+  "checked_at": "2026-12-15T21:16:00.426332Z",
   "python": {
     "version": "3.12.11",
     "implementation": "CPython",
     "target": "3.12",
     "matches_target": true
   },
-  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
   "packages": {
     "pybop": {
       "installed": true,
@@ -32,11 +32,11 @@
       "required": true,
       "expected": "0.4.0"
     },
-    "cold": {
+    "battinfo": {
       "installed": true,
-      "version": "0.1.0",
+      "version": "0.8.2",
       "required": true,
-      "expected": "0.1.0"
+      "expected": "0.8.2"
     },
     "bdat": {
       "installed": true,

@@ -1,0 +1,50 @@
+name: Container
+
+on:
+  pull_request:
+    paths: ["CG50_example/**", "DigiBatt_D3_4_master_workflow/**", "Dockerfile", ".dockerignore", "container.sh", ".github/workflows/container.yml"]
+  push:
+    branches: [main]
+    paths: ["CG50_example/**", "DigiBatt_D3_4_master_workflow/**", "Dockerfile", ".dockerignore", "container.sh", ".github/workflows/container.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container
+        run: docker build -t digibatt-d34 .
+      - name: Run the workflow and the example in it
+        run: docker run --name d34 digibatt-d34
+      - name: Take out the results
+        run: docker cp d34:/work/results results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results
+          include-hidden-files: true
+
+  # The FMU was built on Linux for both systems. MATLAB is licensed for public repositories.
+  simulink:
+    needs: container
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: results
+          path: results
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          products: Simulink
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: addpath('CG50_example/fmu'); check_simulink('results/example/cg50-44.fmu', 'results/example/simulink')

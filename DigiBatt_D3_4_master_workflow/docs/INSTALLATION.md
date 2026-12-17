@@ -15,7 +15,7 @@ The script:
 
 1. Creates the virtual environment.
 2. Installs the main requirements.
-3. Installs the pinned BDAT and COLD revisions.
+3. Installs the pinned BDAT revision.
 4. Runs the unit and contract tests.
 5. Runs preflight.
 
@@ -84,7 +84,7 @@ outputs/d3_4_demo_001/manifest.json
 
 ## Repeat the clean dependency test
 
-The repository also includes a separate test that creates fresh BDAT and COLD checkouts in a new environment:
+The repository also includes a separate test that creates a fresh BDAT checkout in a new environment:
 
 ```bash
 ./scripts/verify_pinned_dependencies.sh

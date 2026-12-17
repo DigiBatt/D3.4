@@ -1,0 +1,316 @@
+{
+  "@graph": [
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": [
+        "BatteryCellSpecification",
+        "schema:ProductModel",
+        "schema:CreativeWork"
+      ],
+      "@id": "https://w3id.org/battinfo/id/1001/spec/tpwy-r577-14em-crr4",
+      "schema:identifier": "tpwy-r577-14em-crr4",
+      "schema:name": "BAK N21700CG-50",
+      "schema:model": "BAK N21700CG-50",
+      "schema:manufacturer": {
+        "@type": "schema:Organization",
+        "schema:name": "BAK"
+      },
+      "schema:url": "https://www.battery-genome.org/registry/spec/tpwy-r577-14em-crr4",
+      "isDescriptionFor": {
+        "@type": [
+          "BatteryCell",
+          "CylindricalBattery"
+        ],
+        "@id": "https://w3id.org/battinfo/id/1001/spec/tpwy-r577-14em-crr4#described",
+        "skos:prefLabel": "BAK N21700CG-50",
+        "hasProperty": [
+          {
+            "@type": [
+              "NominalCapacity",
+              "ConventionalProperty"
+            ],
+            "skos:prefLabel": "NominalCapacity",
+            "hasNumericalPart": {
+              "@type": "RealData",
+              "hasNumberValue": 5.0
+            },
+            "hasMeasurementUnit": "https://w3id.org/emmo#AmpereHour"
+          },
+          {
+            "@type": [
+              "NominalVoltage",
+              "ConventionalProperty"
+            ],
+            "skos:prefLabel": "NominalVoltage",
+            "hasNumericalPart": {
+              "@type": "RealData",
+              "hasNumberValue": 3.6
+            },
+            "hasMeasurementUnit": "https://w3id.org/emmo#Volt"
+          }
+        ]
+      },
+      "schema:schemaVersion": "0.2.0",
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "other",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": [
+        "BatteryCell",
+        "schema:IndividualProduct"
+      ],
+      "@id": "https://w3id.org/battinfo/id/1001/cell/a6xj-8ssj-t39q-vymn",
+      "schema:name": "DemoCell-001",
+      "schema:serialNumber": "SIMULATED-001",
+      "hasDescription": {
+        "@id": "https://w3id.org/battinfo/id/1001/spec/tpwy-r577-14em-crr4"
+      },
+      "schema:isVariantOf": {
+        "@id": "https://w3id.org/battinfo/id/1001/spec/tpwy-r577-14em-crr4"
+      },
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "other",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": [
+        "BatteryTest",
+        "schema:Action",
+        "prov:Activity"
+      ],
+      "@id": "https://w3id.org/battinfo/id/1001/test/89c5-cfn3-zk6d-ndk2",
+      "schema:name": "Acquisition with the battfeed simulator",
+      "schema:additionalType": "other",
+      "schema:actionStatus": "completed",
+      "hasTestObject": {
+        "@id": "https://w3id.org/battinfo/id/1001/cell/a6xj-8ssj-t39q-vymn"
+      },
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "simulation",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": "http://www.w3.org/ns/dcat#Dataset",
+      "@id": "https://w3id.org/battinfo/id/1001/dataset/99jd-05gr-s5ye-qn1a",
+      "dcterms:title": "Acquired time series (BDF)",
+      "dcat:accessURL": {
+        "@id": "file:../data/DIGIBATT__DemoCell-001__20261215_001.bdf.csv"
+      },
+      "dcterms:created": "2026-12-15T21:16:33Z",
+      "dcterms:modified": "2026-12-15T21:16:33Z",
+      "dcterms:subject": [
+        {
+          "@id": "https://w3id.org/battinfo/id/1001/cell/a6xj-8ssj-t39q-vymn"
+        },
+        {
+          "@id": "https://w3id.org/battinfo/id/1001/test/89c5-cfn3-zk6d-ndk2"
+        }
+      ],
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "schema:name": "DIGIBATT__DemoCell-001__20261215_001.bdf.csv",
+          "dcat:downloadURL": {
+            "@id": "file:../data/DIGIBATT__DemoCell-001__20261215_001.bdf.csv"
+          },
+          "dcat:mediaType": "text/csv",
+          "spdx:checksum": {
+            "@type": "spdx:Checksum",
+            "spdx:checksumAlgorithm": {
+              "@id": "spdx:checksumAlgorithm_sha256"
+            },
+            "spdx:checksumValue": "d06de07df9a97b937de997ad378806e94128bb4939599426c2842f028239ba0c"
+          }
+        }
+      ],
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "simulation",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": "http://www.w3.org/ns/dcat#Dataset",
+      "@id": "https://w3id.org/battinfo/id/1001/dataset/1rs6-1kr2-sy27-9b11",
+      "dcterms:title": "Equivalent-circuit model parameters",
+      "dcat:accessURL": {
+        "@id": "file:../parameters/ecm_parameters.json"
+      },
+      "dcterms:created": "2026-12-15T21:16:33Z",
+      "dcterms:modified": "2026-12-15T21:16:33Z",
+      "dcterms:subject": [
+        {
+          "@id": "https://w3id.org/battinfo/id/1001/cell/a6xj-8ssj-t39q-vymn"
+        }
+      ],
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "schema:name": "ecm_parameters.json",
+          "dcat:downloadURL": {
+            "@id": "file:../parameters/ecm_parameters.json"
+          },
+          "dcat:mediaType": "application/json",
+          "spdx:checksum": {
+            "@type": "spdx:Checksum",
+            "spdx:checksumAlgorithm": {
+              "@id": "spdx:checksumAlgorithm_sha256"
+            },
+            "spdx:checksumValue": "e0cbed1f74995fbe0c1fb2c0fadd81e588970c995cdeba71a21fa62c53e20161"
+          }
+        }
+      ],
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "simulation",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": [
+        "BatteryTest",
+        "schema:Action",
+        "prov:Activity"
+      ],
+      "@id": "https://w3id.org/battinfo/id/1001/test/r9pa-xby1-y9h5-hkhr",
+      "schema:name": "PyBaMM forward simulation",
+      "schema:additionalType": "other",
+      "schema:instrument": "PyBaMM",
+      "schema:actionStatus": "completed",
+      "hasTestObject": {
+        "@id": "https://w3id.org/battinfo/id/1001/cell/a6xj-8ssj-t39q-vymn"
+      },
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "simulation",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": "http://www.w3.org/ns/dcat#Dataset",
+      "@id": "https://w3id.org/battinfo/id/1001/dataset/rqyx-0mn7-t1tn-3nry",
+      "dcterms:title": "Simulated time series",
+      "dcat:accessURL": {
+        "@id": "file:../simulations/pybamm_forward_simulation.csv"
+      },
+      "dcterms:created": "2026-12-15T21:16:33Z",
+      "dcterms:modified": "2026-12-15T21:16:33Z",
+      "schema:isBasedOn": [
+        {
+          "@id": "https://w3id.org/battinfo/id/1001/dataset/99jd-05gr-s5ye-qn1a"
+        },
+        {
+          "@id": "https://w3id.org/battinfo/id/1001/dataset/1rs6-1kr2-sy27-9b11"
+        }
+      ],
+      "dcterms:subject": [
+        {
+          "@id": "https://w3id.org/battinfo/id/1001/cell/a6xj-8ssj-t39q-vymn"
+        },
+        {
+          "@id": "https://w3id.org/battinfo/id/1001/test/r9pa-xby1-y9h5-hkhr"
+        }
+      ],
+      "dcat:distribution": [
+        {
+          "@type": "dcat:Distribution",
+          "schema:name": "pybamm_forward_simulation.csv",
+          "dcat:downloadURL": {
+            "@id": "file:../simulations/pybamm_forward_simulation.csv"
+          },
+          "dcat:mediaType": "text/csv",
+          "spdx:checksum": {
+            "@type": "spdx:Checksum",
+            "spdx:checksumAlgorithm": {
+              "@id": "spdx:checksumAlgorithm_sha256"
+            },
+            "spdx:checksumValue": "643e01bd3d4062a228eaca4a6acff671b7d963328e060ca9f3c4901704456e3c"
+          }
+        }
+      ],
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "simulation",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": [
+        "prov:Plan",
+        "schema:HowTo"
+      ],
+      "@id": "https://w3id.org/battinfo/id/1001/spec/e7mm-sbnz-cqwh-qm2p",
+      "schema:name": "Protocol of the proposed test",
+      "schema:additionalType": "other",
+      "hasTask": [
+        {
+          "@type": "ConstantCurrentDischarging",
+          "hasControlParameter": [
+            {
+              "@type": "ElectricCurrent",
+              "hasNumericalPart": {
+                "hasNumberValue": 1.25
+              },
+              "hasMeasurementUnit": {
+                "@id": "emmo:Ampere"
+              }
+            }
+          ],
+          "hasTerminationParameter": [
+            {
+              "@type": "Duration",
+              "hasNumericalPart": {
+                "hasNumberValue": 105.0
+              },
+              "hasMeasurementUnit": {
+                "@id": "emmo:Second"
+              }
+            }
+          ]
+        }
+      ],
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "simulation",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    },
+    {
+      "@context": "https://w3id.org/battinfo/context/records/v1.json",
+      "@type": [
+        "BatteryTest",
+        "schema:Action",
+        "prov:Activity"
+      ],
+      "@id": "https://w3id.org/battinfo/id/1001/test/6zt6-ap75-d98h-v61c",
+      "schema:name": "Proposed test",
+      "schema:additionalType": "other",
+      "schema:actionStatus": "planned",
+      "hasTestObject": {
+        "@id": "https://w3id.org/battinfo/id/1001/cell/a6xj-8ssj-t39q-vymn"
+      },
+      "dcterms:conformsTo": {
+        "@id": "https://w3id.org/battinfo/id/1001/spec/e7mm-sbnz-cqwh-qm2p"
+      },
+      "dcterms:source": {
+        "@type": "prov:Entity",
+        "dcterms:type": "simulation",
+        "prov:generatedAtTime": "2026-12-15T21:16:33+00:00"
+      }
+    }
+  ]
+}

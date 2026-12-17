@@ -5,21 +5,23 @@ DigiBatt D3.4 integration runs.
 
 ## Dependency revisions
 
-The runs used clean, unmodified upstream checkouts of:
+The runs were made on GitHub on 15 December 2026 by
+`.github/workflows/d34-workflow.yml`, with Python 3.12.11 and a clean,
+unmodified upstream checkout of:
 
 - BDAT 0.28.0
   - Commit: `8fe5277e61d7128d7ca920effb05e1cc20ca2ba5`
 
-- COLD 0.1.0
-  - Commit: `0e7a4b5e107531d949c3eaa0cd8b9027e601b2bf`
-
+All other packages, including BattINFO 0.8.2, were installed from PyPI with the
+versions in `requirements.txt`.
 
 ## pinned_dependency_verification
 
-This run was performed in a newly created virtual environment using fresh
-checkouts of the pinned upstream BDAT and COLD commits.
+This run was performed in a newly created virtual environment using a fresh
+checkout of the pinned upstream BDAT commit
+(`scripts/verify_pinned_dependencies.sh`).
 
-The retained evidence files contain the original run identifier `upstream_unpatched_20260804T141449Z`. This identifier is preserved because it formed part of the completed verification record.
+The run identifier is `pinned_dependency_verification_20261215T211600Z`.
 
 The run completed:
 
@@ -31,14 +33,14 @@ The run completed:
 6. Sensitivity analysis
 7. Design-of-experiments processing
 8. JSON test-request generation and validation
-9. COLD semantic-record generation
+9. BattINFO record generation
 10. Battwin digital-twin envelope generation
 11. Manifest and provenance generation
 
 ## release_dependency_test
 
-This run repeated the complete integration workflow after the dependency
-packaging and installation procedure had been tested.
+This run repeated the complete integration workflow in an environment made with
+`setup_environment.sh`.
 
 ## Path sanitization
 

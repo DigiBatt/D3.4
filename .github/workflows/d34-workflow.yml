@@ -1,0 +1,56 @@
+name: D3.4 workflow
+
+on:
+  pull_request:
+    paths: ["DigiBatt_D3_4_master_workflow/**", ".github/workflows/d34-workflow.yml"]
+  push:
+    branches: [main]
+    paths: ["DigiBatt_D3_4_master_workflow/**", ".github/workflows/d34-workflow.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The two routes of the README, each from an empty environment to the complete workflow.
+  run:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        route: [pinned_dependency_verification, release_dependency_test]
+    defaults:
+      run:
+        working-directory: DigiBatt_D3_4_master_workflow
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Clean dependency test
+        if: matrix.route == 'pinned_dependency_verification'
+        run: bash scripts/verify_pinned_dependencies.sh
+      - name: Setup script and complete run
+        if: matrix.route == 'release_dependency_test'
+        run: |
+          bash setup_environment.sh
+          source "$HOME/.venvs/digibatt-d34/bin/activate"
+          python master.py run --run-id d3_4_release_dependency_test
+      - name: Values and links in the JSON-LD
+        run: |
+          uv run --no-project --python 3.12 --with "rdflib>=7.6" python - <<'PY'
+          import json, pathlib
+          from rdflib import Graph, Literal
+          path = next(pathlib.Path("outputs").glob("*/semantic/battinfo_records.jsonld"))
+          graph = Graph().parse(path, format="json-ld")
+          numbers = {float(o) for o in graph.objects() if isinstance(o, Literal) and isinstance(o.toPython(), (int, float)) and not isinstance(o.toPython(), bool)}
+          request = json.loads(next(path.parents[1].glob("doe/test_request.json")).read_text())
+          step = request["protocol"][0]
+          for value in (5.0, 3.6, abs(step["current_ampere"]), step["duration_second"]):
+              assert any(abs(value - n) < 1e-9 for n in numbers), (value, sorted(numbers))
+          print(len(graph), "triples", sorted(numbers))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.route }}
+          path: DigiBatt_D3_4_master_workflow/outputs

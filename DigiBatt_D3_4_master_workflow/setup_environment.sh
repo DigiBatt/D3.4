@@ -25,7 +25,7 @@ source "$VENV_PATH/bin/activate"
 uv pip install ipykernel
 uv pip install -r requirements.txt
 
-# Installs the exact BDAT and COLD revisions recorded in
+# Installs the exact BDAT revision recorded in
 # dependencies/dependencies.lock.toml.
 python scripts/install_dependencies.py
 

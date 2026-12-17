@@ -1,0 +1,5 @@
+results/*
+!results/cg50-44.ecm-ps.json
+!results/cg50-44.twin.json
+!results/result.json
+!results/checks.json
