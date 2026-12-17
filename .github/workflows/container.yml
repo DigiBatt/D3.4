@@ -15,14 +15,14 @@ jobs:
   container:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the container
         run: docker build -t digibatt-d34 .
       - name: Run the workflow and the example in it
         run: docker run --name d34 digibatt-d34
       - name: Take out the results
         run: docker cp d34:/work/results results
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: results
           path: results
@@ -38,13 +38,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v6
         with:
           name: results
           path: results
-      - uses: matlab-actions/setup-matlab@v2
+      - uses: matlab-actions/setup-matlab@v3
         with:
           products: Simulink
-      - uses: matlab-actions/run-command@v2
+      - uses: matlab-actions/run-command@v3
         with:
           command: addpath('CG50_example/fmu'); check_simulink('results/example/cg50-44.fmu', 'results/example/simulink')
